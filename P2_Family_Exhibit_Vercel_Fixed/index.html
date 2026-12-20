@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>P2 Family — Mechanical &amp; Electrical Teams</title>
+  <title>P2 Family — Mechanical, Electrical &amp; Physics Teams</title>
 
   <!-- Google Fonts: Distinctive Museum Serif (Instrument Serif), Clean UI (Inter), Tech Mono (JetBrains Mono), Comic Sans fallback (Comic Neue) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -328,6 +328,63 @@
       }
     }
   </style>
+  <!-- ==================== ADDED: PHYSICS CHAPTER STYLES (self-contained, no existing rule changed) ==================== -->
+  <style id="physics-chapter-style">
+    #bg-physics {
+      z-index: 3; /* same layer as #bg-electrical; sits above it because it comes later in the DOM, and below #bg-credits */
+      clip-path: circle(0% at 74% 50%);
+      background:
+        radial-gradient(circle at 74% 50%, rgba(61, 220, 255, 0.22) 0%, rgba(6, 40, 56, 0.36) 38%, #02070a 78%);
+    }
+
+    #bg-mathematics {
+      z-index: 3; /* later in the DOM than #bg-physics, so it paints above it; #bg-credits (z 4) stays on top */
+      clip-path: circle(0% at 74% 50%);
+      background:
+        radial-gradient(circle at 74% 50%, rgba(86, 116, 255, 0.28) 0%, rgba(10, 16, 74, 0.58) 38%, #02030f 78%);
+    }
+
+    .phys-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(2, 4, 8, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .phys-modal.is-open { display: flex; }
+    .phys-modal-card {
+      width: min(1040px, 100%);
+      height: min(92vh, 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 1.5rem;
+      border: 1px solid rgba(61, 220, 255, 0.4);
+      background: #07090d;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+    }
+    .phys-modal-body { flex: 1; min-height: 0; background: #fff; }
+    .phys-modal-body object { display: block; width: 100%; height: 100%; border: 0; }
+    .phys-fallback {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 32px;
+      text-align: center;
+      background: #07090d;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 14px;
+    }
+  </style>
+
 </head>
 <body class="bg-[#030508] text-[#f4f5f4] selection:bg-[#FFE680] selection:text-black">
 
@@ -546,6 +603,8 @@
   <div id="bg-home" class="chapter-bg-layer" aria-hidden="true"></div>
   <div id="bg-mechanical" class="chapter-bg-layer" aria-hidden="true"></div>
   <div id="bg-electrical" class="chapter-bg-layer" aria-hidden="true"></div>
+  <div id="bg-physics" class="chapter-bg-layer" aria-hidden="true"></div>
+  <div id="bg-mathematics" class="chapter-bg-layer" aria-hidden="true"></div>
   <div id="bg-credits" class="chapter-bg-layer" aria-hidden="true"></div>
 
   <!-- Night sky yellow stars, glowing moon & drifting clouds carrying ESP32 / electronic parts -->
@@ -572,7 +631,7 @@
       </div>
       <div class="flex flex-col leading-none">
         <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-white/95">P2 Teams</span>
-        <span class="font-sans text-[10px] text-white/55 hidden sm:block">Mech &amp; Elec</span>
+        <span class="font-sans text-[10px] text-white/55 hidden sm:block">Mech · Elec · Phys</span>
       </div>
     </a>
 
@@ -590,9 +649,17 @@
         class="nav-pill px-3.5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.18em] transition text-white/70 hover:text-white cursor-pointer">
         03 Elec
       </button>
+      <button type="button" data-nav="chapter-physics" data-scroll-target="#chapter-physics"
+        class="nav-pill px-3.5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.18em] transition text-white/70 hover:text-white cursor-pointer">
+        04 Phys
+      </button>
+      <button type="button" data-nav="chapter-mathematics" data-scroll-target="#chapter-mathematics"
+        class="nav-pill px-3.5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.18em] transition text-white/70 hover:text-white cursor-pointer">
+        05 Math
+      </button>
       <button type="button" data-nav="chapter-credits" data-scroll-target="#chapter-credits"
         class="nav-pill px-3.5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.18em] transition text-white/70 hover:text-white cursor-pointer">
-        04 Credits
+        06 Credits
       </button>
     </nav>
 
@@ -624,9 +691,17 @@
         class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl font-mono text-[11px] uppercase tracking-[0.2em] text-white hover:bg-white/10 transition cursor-pointer">
         03 Elec
       </button>
+      <button type="button" data-nav="chapter-physics" data-scroll-target="#chapter-physics"
+        class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl font-mono text-[11px] uppercase tracking-[0.2em] text-white hover:bg-white/10 transition cursor-pointer">
+        04 Phys
+      </button>
+      <button type="button" data-nav="chapter-mathematics" data-scroll-target="#chapter-mathematics"
+        class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl font-mono text-[11px] uppercase tracking-[0.2em] text-white hover:bg-white/10 transition cursor-pointer">
+        05 Math
+      </button>
       <button type="button" data-nav="chapter-credits" data-scroll-target="#chapter-credits"
         class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl font-mono text-[11px] uppercase tracking-[0.2em] text-white hover:bg-white/10 transition cursor-pointer">
-        04 Credits
+        06 Credits
       </button>
     </nav>
   </div>
@@ -641,7 +716,7 @@
         <div class="lg:col-span-5 space-y-6 hero-stagger">
           <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full border border-[#39FF14]/35 bg-[#39FF14]/10 font-mono text-[10px] uppercase tracking-[0.24em] text-[#39FF14]">
             <span class="w-1.5 h-1.5 rounded-full bg-[#39FF14] animate-pulse"></span>
-            01 / 04 · P2 Family
+            01 / 06 · P2 Family
           </div>
 
           <h1 class="exhibit-headline text-white" data-split-title>
@@ -650,7 +725,7 @@
           </h1>
 
           <p class="max-w-md text-[15px] sm:text-base font-light leading-relaxed text-white/75">
-            Find your Mechanical and Electrical team members.
+            Find your Mechanical, Electrical and Physics team members.
           </p>
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -662,9 +737,17 @@
               class="px-5 py-3 rounded-full border border-[#FFD043]/45 bg-black/45 text-[#FFD043] hover:border-[#FFD043] font-mono text-[11px] uppercase tracking-[0.18em] backdrop-blur-md transition cursor-pointer">
               Electrical ↓
             </button>
+            <button type="button" data-scroll-target="#chapter-physics"
+              class="px-5 py-3 rounded-full border border-[#3DDCFF]/45 bg-black/45 text-[#3DDCFF] hover:border-[#3DDCFF] font-mono text-[11px] uppercase tracking-[0.18em] backdrop-blur-md transition cursor-pointer">
+              Physics ↓
+            </button>
+            <button type="button" data-scroll-target="#chapter-mathematics"
+              class="px-5 py-3 rounded-full border border-[#5B7BFF]/55 bg-[#0B1450]/50 text-[#8FA4FF] hover:border-[#5B7BFF] font-mono text-[11px] uppercase tracking-[0.18em] backdrop-blur-md transition cursor-pointer shadow-[0_0_20px_rgba(91,123,255,0.25)]">
+              Mathematics ↓
+            </button>
           </div>
 
-          <div class="pt-5 border-t border-white/12 grid grid-cols-2 gap-6 max-w-xs">
+          <div class="pt-5 border-t border-white/12 grid grid-cols-3 gap-6 max-w-sm">
             <div>
               <div id="stat-mech-count" class="font-serif text-3xl text-white">00</div>
               <div class="font-mono text-[9px] uppercase tracking-[0.2em] text-white/55">Mech Teams</div>
@@ -672,6 +755,10 @@
             <div>
               <div id="stat-elec-count" class="font-serif text-3xl text-white">00</div>
               <div class="font-mono text-[9px] uppercase tracking-[0.2em] text-white/55">Elec Teams</div>
+            </div>
+            <div>
+              <div id="stat-physics-count" class="font-serif text-3xl text-white">00</div>
+              <div class="font-mono text-[9px] uppercase tracking-[0.2em] text-white/55">Physics Students</div>
             </div>
           </div>
         </div>
@@ -689,7 +776,7 @@
         <div class="lg:col-span-6 order-1 lg:order-2 lg:pl-10 space-y-6 mech-reveal">
           <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full border border-[#FF2A3A]/40 bg-[#FF2A3A]/10 font-mono text-[10px] uppercase tracking-[0.24em] text-[#FF2A3A]">
             <span class="w-1.5 h-1.5 rounded-full bg-[#FF2A3A]"></span>
-            02 / 04 · Mechanical
+            02 / 06 · Mechanical
           </div>
 
           <h2 class="exhibit-headline text-white" data-split-title>
@@ -745,7 +832,7 @@
         <div class="lg:col-span-6 space-y-6 elec-reveal">
           <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full border border-[#FFD043]/40 bg-[#FFD043]/10 font-mono text-[10px] uppercase tracking-[0.24em] text-[#FFD043]">
             <span class="w-1.5 h-1.5 rounded-full bg-[#FFD043]"></span>
-            03 / 04 · Electrical
+            03 / 06 · Electrical
           </div>
 
           <h2 class="exhibit-headline text-white" data-split-title>
@@ -797,11 +884,115 @@
       </div>
     </section>
 
+    <!-- ADDED CHAPTER: PHYSICS (Cyan & Black — Text Left, 3D Right) — Engineering Physics board presentations -->
+    <section id="chapter-physics" class="relative min-h-screen w-full flex flex-col justify-center px-6 sm:px-12 lg:px-20 pt-28 pb-16">
+      <div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-10">
+        <div id="physics-reveal" class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full border border-[#3DDCFF]/40 bg-[#3DDCFF]/10 font-mono text-[10px] uppercase tracking-[0.24em] text-[#3DDCFF]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#3DDCFF]"></span>
+            04 / 06 · Physics
+          </div>
+
+          <h2 class="exhibit-headline text-white">
+            Physics <br />
+            <span class="italic text-[#3DDCFF]">Boards.</span>
+          </h2>
+
+          <p class="max-w-md text-[15px] sm:text-base font-light leading-relaxed text-white/75">
+            Engineering Physics board presentations: roll number, name and topic. Chalk and board only, 3 to 4 minutes each, on Tuesday 22 and Wednesday 23 December.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" id="btn-toggle-physics-list"
+              class="px-5 py-3 rounded-full bg-[#3DDCFF] text-black font-mono text-[11px] font-medium uppercase tracking-[0.2em] hover:brightness-110 transition cursor-pointer shadow-[0_0_28px_rgba(61,220,255,0.32)]">
+              Show Physics Teams ↓
+            </button>
+            <button type="button" data-physics-pdf="rules"
+              class="px-5 py-3 rounded-full border border-[#3DDCFF]/55 bg-black/45 text-[#3DDCFF] hover:bg-[#3DDCFF]/15 font-mono text-[11px] uppercase tracking-[0.2em] backdrop-blur-md transition cursor-pointer">
+              Rules
+            </button>
+            <button type="button" data-physics-pdf="topics"
+              class="px-5 py-3 rounded-full border border-[#3DDCFF]/55 bg-black/45 text-[#3DDCFF] hover:bg-[#3DDCFF]/15 font-mono text-[11px] uppercase tracking-[0.2em] backdrop-blur-md transition cursor-pointer">
+              Topics
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 min-h-[30vh] lg:min-h-[60vh] pointer-events-none"></div>
+      </div>
+    </section>
+
+    <!-- ADDED CHAPTER: PHYSICS LIST (Revealed smoothly by button) -->
+    <section id="physics-list" class="team-drawer-panel relative w-full px-5 sm:px-10 lg:px-20 pt-8 pb-28">
+      <div class="w-full max-w-6xl mx-auto">
+        <div class="directory-surface rounded-[2rem] border border-[#3DDCFF]/35 p-6 sm:p-9">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-white/12">
+            <div>
+              <h3 class="exhibit-subheadline text-white">Physics Presentations</h3>
+              <p id="physics-source-badge" class="text-xs font-mono text-white/55 mt-1">Roll No · Name · Topic</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative w-full sm:w-56">
+                <input id="search-physics" type="search" placeholder="Search roll, name or topic..."
+                  class="w-full px-4 py-2 pl-9 rounded-full bg-black/60 border border-white/18 focus:border-[#3DDCFF] outline-none text-xs text-white placeholder-white/45 transition" />
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/45 text-xs">⌕</span>
+              </div>
+              <button type="button" data-physics-pdf="rules"
+                class="px-4 py-2 rounded-full border border-[#3DDCFF]/55 bg-black/45 text-[#3DDCFF] hover:bg-[#3DDCFF]/15 font-mono text-[10px] uppercase tracking-[0.18em] transition cursor-pointer">
+                Rules
+              </button>
+              <button type="button" data-physics-pdf="topics"
+                class="px-4 py-2 rounded-full border border-[#3DDCFF]/55 bg-black/45 text-[#3DDCFF] hover:bg-[#3DDCFF]/15 font-mono text-[10px] uppercase tracking-[0.18em] transition cursor-pointer">
+                Topics
+              </button>
+              <button type="button" id="btn-close-physics-list"
+                class="w-9 h-9 rounded-full border border-white/18 bg-white/5 hover:bg-white/15 text-white flex items-center justify-center cursor-pointer transition" title="Hide List">
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <div id="roster-physics-container" class="pt-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADDED CHAPTER: MATHEMATICS (Dark Blue & Neon — Upcoming) -->
+    <section id="chapter-mathematics" class="relative min-h-screen w-full flex flex-col justify-center px-6 sm:px-12 lg:px-20 pt-28 pb-16">
+      <div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-10">
+        <div id="math-reveal" class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full border border-[#5B7BFF]/50 bg-[#1A2A8C]/25 font-mono text-[10px] uppercase tracking-[0.24em] text-[#8FA4FF]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#5B7BFF] animate-pulse shadow-[0_0_10px_#5B7BFF]"></span>
+            05 / 06 · Mathematics
+          </div>
+
+          <h2 class="exhibit-headline text-white">
+            Mathematics <br />
+            <span class="italic text-[#5B7BFF]" style="text-shadow: 0 0 34px rgba(91,123,255,0.55);">Upcoming.</span>
+          </h2>
+
+          <p class="max-w-md text-[15px] sm:text-base font-light leading-relaxed text-white/75">
+            The Mathematics chapter is coming soon. Teams and topics will appear here once they are announced.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" disabled aria-disabled="true"
+              class="px-5 py-3 rounded-full border border-[#5B7BFF]/60 bg-[#0B1450]/70 text-[#8FA4FF] font-mono text-[11px] uppercase tracking-[0.2em] cursor-not-allowed shadow-[0_0_28px_rgba(91,123,255,0.35)]">
+              Upcoming · Coming Soon
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 min-h-[30vh] lg:min-h-[60vh] pointer-events-none"></div>
+      </div>
+    </section>
+
     <!-- CHAPTER 4: CREDITS -->
     <section id="chapter-credits" class="relative min-h-screen w-full flex flex-col justify-center items-center text-center px-6 sm:px-12 pt-28 pb-36">
       <div class="w-full max-w-3xl mx-auto space-y-7 credits-reveal relative z-10">
         <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-[#FFE680]/30 bg-white/5 font-mono text-[10px] uppercase tracking-[0.28em] text-[#FFE680]/90">
-          04 / 04 · Credits
+          06 / 06 · Credits
         </div>
 
         <h2 class="exhibit-headline text-white" data-split-title>
@@ -826,6 +1017,30 @@
     </section>
 
   </main>
+
+  <!-- ADDED: PHYSICS PDF VIEWER (kept outside <main> so it stacks above the fixed header) -->
+  <div id="physics-pdf-modal" class="phys-modal" role="dialog" aria-modal="true" aria-labelledby="physics-pdf-title" data-lenis-prevent>
+    <div class="phys-modal-card">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-white/12">
+        <h3 id="physics-pdf-title" class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] text-[#3DDCFF]">PDF</h3>
+        <div class="flex items-center gap-2">
+          <a id="physics-pdf-open" href="#" target="_blank" rel="noopener"
+            class="px-3.5 py-1.5 rounded-full border border-white/25 bg-white/5 hover:bg-white/15 font-mono text-[10px] uppercase tracking-[0.16em] text-white transition">
+            Open in new tab
+          </a>
+          <a id="physics-pdf-download" href="#" download
+            class="px-3.5 py-1.5 rounded-full border border-white/25 bg-white/5 hover:bg-white/15 font-mono text-[10px] uppercase tracking-[0.16em] text-white transition">
+            Download
+          </a>
+          <button type="button" id="physics-pdf-close" aria-label="Close PDF"
+            class="w-9 h-9 rounded-full border border-white/18 bg-white/5 hover:bg-white/15 text-white flex items-center justify-center cursor-pointer transition">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div id="physics-pdf-body" class="phys-modal-body"></div>
+    </div>
+  </div>
 
   <!-- ==================== 7. INTERACTIVE LIVE 3D CONTROL CAPSULE ==================== -->
   <div id="control-capsule" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92vw] max-w-lg pointer-events-auto">
@@ -3059,6 +3274,455 @@
       } else {
         window.addEventListener('load', runPreloaderAndStart);
       }
+    })();
+  </script>
+  <!-- ==================== ADDED: PHYSICS CHAPTER SCRIPT (separate from the main script; touches nothing in it) ==================== -->
+  <script id="physics-chapter-script">
+    (function () {
+      'use strict';
+
+      const ACCENT = '#3DDCFF';
+      const reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+      /* PDFs live in the /physics folder next to index.html */
+      const PDF_FILES = {
+        rules: {
+          title: 'Board Presentation Rules',
+          url: './physics/Board_Presentation_Rules.pdf',
+          file: 'Board_Presentation_Rules.pdf',
+        },
+        topics: {
+          title: 'Engineering Physics Board Presentations (Topics)',
+          url: './physics/Engineering_Physics_Board_Presentations.pdf',
+          file: 'Engineering_Physics_Board_Presentations.pdf',
+        },
+      };
+
+      /* Topic number = roll number (Sir Faisal: "Roll no 54 will present topic 54") */
+      const PHYSICS_TOPICS = [
+        "Maxwell’s equations in differential form",
+        'EM wave equation in free space and its plane-wave solution',
+        'Energy carried by EM waves and the Poynting vector',
+        'Polarization of electromagnetic waves',
+        'Black body radiation spectrum and counting the cavity modes',
+        'Planck’s quantum hypothesis and energy density distribution',
+        'Photoelectric effect',
+        'Dual nature of radiation and the Compton effect',
+        'de Broglie hypothesis and single-particle double-slit interference',
+        'Wave packets: phase velocity and group velocity',
+        'Gaussian wave packets',
+        'Heisenberg’s uncertainty principle',
+        'Applications of the uncertainty principle',
+        'Wave functions and the probability interpretation',
+        'Observables, operators, eigenvalue equations and expectation values',
+        'Dirac notation, inner and outer products, and projectors',
+        'Single-particle superposition and the qubit',
+        'Two-particle systems and quantum entanglement',
+        'Time-dependent Schrödinger equation',
+        'Time-independent Schrödinger equation and the five-step method',
+        'The free particle',
+        'Step potential with energy above the step',
+        'Step potential with energy below the step: penetration depth',
+        'Potential barrier and quantum tunnelling',
+        'Alpha decay as barrier tunnelling',
+        'One-dimensional infinite potential well',
+        'Two- and three-dimensional infinite wells and degeneracy',
+        'Finite potential well (qualitative)',
+        'Quantum harmonic oscillator: eigen-energies',
+        'Anharmonic oscillator and engineered qubits',
+        'Quantum numbers of an atom (hydrogen, qualitative)',
+        'Stern–Gerlach experiment, electron spin and Pauli’s principle',
+        'Quantum free electron gas in a 3D box',
+        'Density of states',
+        'From Drude to Sommerfeld: the quantum free electron model',
+        'Partition function for fermions and the Fermi–Dirac distribution',
+        'Electron density, Fermi energy and average energy',
+        'Effective number of free electrons, specific heat and the Wiedemann–Franz law',
+        'Electron in a periodic potential: Bloch function and the Kronig–Penney model',
+        'Graphical solution and formation of energy bands',
+        'E–k diagram, effective mass and holes',
+        'Metals, semiconductors and insulators; direct and indirect band gaps',
+        'Atomic origin of magnetic moments',
+        'Larmor precession and derivation of the Larmor frequency',
+        'Classification of magnetic materials',
+        'Quantum theory of paramagnetism and the Brillouin function',
+        'Weiss molecular field, exchange interaction and spin ordering',
+        'Ferromagnetic classes and applications',
+        'Superconductivity, its properties and YBCO',
+        'Transmon qubits',
+        'Hall effect and the quantum Hall effect',
+        'Magnetic tunnel junctions',
+        'Interaction of radiation with matter',
+        'Absorption and emission cross sections; Einstein coefficients',
+        'Two-, three- and four-level laser systems',
+        'Requirements of a laser system',
+        'Resonant cavity and light amplification: threshold condition',
+        'Properties of lasers',
+        'Solid-state laser: the ruby laser',
+        'Atomic gas laser: the helium–neon laser',
+        'Molecular laser: the carbon dioxide laser',
+        'Semiconductor lasers',
+        'Laser applications: holography and the optical frequency comb',
+        'Laser cooling and optical tweezers',
+        'Dielectrics and polarization',
+        'Electric polarization mechanisms',
+        'Electric fields in linear dielectrics: local field, Clausius–Mossotti, isotropic and anisotropic',
+        'Frequency dependence, dielectric loss and applications of dielectrics',
+        'Piezo-, pyro- and ferroelectric materials: barium titanate',
+        'Nonlinear optics and second harmonic generation',
+      ];
+
+      /* Section P2 name list: Sl. No. = roll number (67 students; SRN ignored) */
+      const PHYSICS_NAMES = [
+        'Nikhil Madhav Umesh',            // 1
+        'Nischal B Omprakash',            // 2
+        'Nisha S M',                      // 3
+        'Nishanth',                       // 4
+        'Nishka Rao',                     // 5
+        'Nithin R',                       // 6
+        'Nithya J K',                     // 7
+        'Nitin O',                        // 8
+        'Nitin S',                        // 9
+        'Nitya Umakanth Hegde',           // 10
+        'Obulampalli Ruthwik Tej Reddy',  // 11
+        'Paarth Khandelwal',              // 12
+        'Patil Smit Mahendra',            // 13
+        'Pavan Rajachary T R',            // 14
+        'Penagaluri Bhavya',              // 15
+        'Penjuri Lasya Priya',            // 16
+        'Prajakta Pari',                  // 17
+        'Prajwal Sathish Rao',            // 18
+        'Pranav Anand Bharadwaj',         // 19
+        'Nishtha Singh',                  // 20
+        'Nitesh M',                       // 21
+        'Nithila Kamalanathan',           // 22
+        'Nithin Devadiga',                // 23
+        'Nitin Chintanalli',              // 24
+        'Niyati Harish Bhatia',           // 25
+        'Oliver Sampras',                 // 26
+        'P Naveed Khan',                  // 27
+        'P Sanjith Suhas',                // 28
+        'P Yuvanish Kaarthik',            // 29
+        'Paarth Sharma',                  // 30
+        'Paavana S S',                    // 31
+        'Pallavi Devatha',                // 32
+        'Pardhasaradhi Paidi',            // 33
+        'Patel Yashvi Mayurbhai',         // 34
+        'Patil Atharva Dattatray',        // 35
+        'Pavan Reddy G',                  // 36
+        'Pawani Sirohi',                  // 37
+        'Peddanola Ragichettukindi Hemanth', // 38
+        'Penagaluri Bhavitha',            // 39
+        'Poorvika S M',                   // 40
+        'Potti Pati Nalini',              // 41
+        'Prakhya R Bhat',                 // 42
+        'Pranav Babannavar',              // 43
+        'Pranav N Bhat',                  // 44
+        'Pranav Sudhakar',                // 45
+        'Praneeth Franz Pinto',           // 46
+        'Prarthana P Bhat',               // 47
+        'Prarthana V M',                  // 48
+        'Prasanna',                       // 49
+        'Pranit Lahiri',                  // 50
+        'Pranshu Nisarg Joshi',           // 51
+        'Praphanjan M',                   // 52
+        'Praveen R',                      // 53
+        'Preetham M',                     // 54
+        'Purvik Narasimha',               // 55
+        'R Ajaykrishnan',                 // 56
+        'R Bhuvan',                       // 57
+        'R P Rakesh Kannan',              // 58
+        'Noyal M Joshy',                  // 59
+        'R Chisrith',                     // 60
+        'Chinmay Gajapathy Ravikiran',    // 61
+        'Charvee B S',                    // 62
+        'Chandresh Newton',               // 63
+        'Dhanush P S',                    // 64
+        'Dhwani Samirkumar Abhani',       // 65
+        'Deepak M',                       // 66
+        'Dhanushree Raj',                 // 67
+      ];
+
+      const PHYSICS_STUDENTS = PHYSICS_NAMES.map((name, i) => ({
+        roll: i + 1,
+        name,
+        topic: PHYSICS_TOPICS[i] || '',
+      }));
+
+      const pState = { open: false, search: '', lastFocus: null };
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* ---------------- Roster ---------------- */
+      function renderPhysics() {
+        const host = document.getElementById('roster-physics-container');
+        if (!host) return;
+
+        const badge = document.getElementById('physics-source-badge');
+        if (badge) badge.textContent = `${PHYSICS_STUDENTS.length} students · Roll No · Name · Topic`;
+
+        const q = pState.search.trim().toLowerCase();
+        const rows = q
+          ? PHYSICS_STUDENTS.filter((s) => `${s.roll} ${s.name} ${s.topic}`.toLowerCase().includes(q))
+          : PHYSICS_STUDENTS;
+
+        if (!rows.length) {
+          host.innerHTML = `
+            <div class="py-12 text-center rounded-2xl border border-dashed border-white/15 text-white/55 text-sm">
+              No matches for "<span class="text-white">${esc(q)}</span>".
+            </div>`;
+          return;
+        }
+
+        host.innerHTML = `
+          <div class="w-full overflow-x-auto rounded-2xl border border-white/12 bg-black/55">
+            <table class="w-full text-left border-collapse sm:min-w-[620px]">
+              <thead>
+                <tr class="border-b border-white/12 bg-white/5">
+                  <th class="px-5 py-3.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#3DDCFF]">Roll No</th>
+                  <th class="px-5 py-3.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#3DDCFF]">Name</th>
+                  <th class="hidden sm:table-cell px-5 py-3.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#3DDCFF]">Topic</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/8 text-sm">
+                ${rows.map((s) => `
+                  <tr class="roster-row hover:bg-white/[0.04] transition">
+                    <td class="px-5 py-3.5 font-mono text-sm text-white/95 whitespace-nowrap align-top">${s.roll}</td>
+                    <td class="px-5 py-3.5 text-sm text-white/90 align-top">${esc(s.name)}<div class="sm:hidden mt-1 text-xs leading-snug text-white/60">${esc(s.topic)}</div></td>
+                    <td class="hidden sm:table-cell px-5 py-3.5 text-sm text-white/90 align-top">${esc(s.topic)}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      }
+
+      function setPhysicsListOpen(open, shouldScroll) {
+        const panel = document.getElementById('physics-list');
+        const btn = document.getElementById('btn-toggle-physics-list');
+        if (!panel || !btn) return;
+        pState.open = open;
+
+        if (open) {
+          panel.classList.add('is-open');
+          btn.textContent = 'Hide Physics Teams ↑';
+          if (window.gsap && !reducedMotion) {
+            gsap.fromTo(panel, { opacity: 0, y: 24 }, {
+              opacity: 1, y: 0, duration: 0.5, ease: 'power3.out',
+              onComplete: () => { if (window.ScrollTrigger) ScrollTrigger.refresh(); },
+            });
+            const rows = panel.querySelectorAll('.roster-row');
+            if (rows.length) {
+              gsap.fromTo(rows, { opacity: 0, y: 10 }, {
+                opacity: 1, y: 0, duration: 0.35, stagger: 0.01, ease: 'power2.out', clearProps: 'transform',
+              });
+            }
+          } else {
+            panel.style.opacity = '1';
+            if (window.ScrollTrigger) ScrollTrigger.refresh();
+          }
+          if (shouldScroll) {
+            setTimeout(() => panel.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' }), 50);
+          }
+        } else {
+          btn.textContent = 'Show Physics Teams ↓';
+          if (window.gsap && !reducedMotion) {
+            gsap.to(panel, {
+              opacity: 0, y: 12, duration: 0.28, ease: 'power2.in',
+              onComplete: () => {
+                panel.classList.remove('is-open');
+                if (window.ScrollTrigger) ScrollTrigger.refresh();
+              },
+            });
+          } else {
+            panel.style.opacity = '0';
+            panel.classList.remove('is-open');
+            if (window.ScrollTrigger) ScrollTrigger.refresh();
+          }
+        }
+      }
+
+      /* ---------------- PDF viewer ---------------- */
+      function openPdf(key) {
+        const f = PDF_FILES[key];
+        const modal = document.getElementById('physics-pdf-modal');
+        const body = document.getElementById('physics-pdf-body');
+        if (!f || !modal || !body) return;
+
+        pState.lastFocus = document.activeElement;
+        document.getElementById('physics-pdf-title').textContent = f.title;
+        const openLink = document.getElementById('physics-pdf-open');
+        const dlLink = document.getElementById('physics-pdf-download');
+        openLink.href = f.url;
+        dlLink.href = f.url;
+        dlLink.setAttribute('download', f.file);
+
+        // Rebuild the <object> on every open so a different PDF always reloads
+        body.innerHTML = '';
+        const obj = document.createElement('object');
+        obj.type = 'application/pdf';
+        obj.data = `${f.url}#view=FitH`;
+        obj.setAttribute('aria-label', f.title);
+        const fallback = document.createElement('div');
+        fallback.className = 'phys-fallback';
+        fallback.innerHTML = `
+          <p>This PDF can't be shown inside the page on this device.</p>
+          <a href="${esc(f.url)}" target="_blank" rel="noopener"
+             style="padding:10px 20px;border-radius:999px;background:${ACCENT};color:#000;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;">
+            Open ${esc(f.title)}
+          </a>`;
+        obj.appendChild(fallback);
+        body.appendChild(obj);
+
+        modal.classList.add('is-open');
+        document.documentElement.style.overflow = 'hidden';
+        document.getElementById('physics-pdf-close')?.focus();
+      }
+
+      function closePdf() {
+        const modal = document.getElementById('physics-pdf-modal');
+        const body = document.getElementById('physics-pdf-body');
+        if (!modal || !modal.classList.contains('is-open')) return;
+        modal.classList.remove('is-open');
+        if (body) body.innerHTML = '';
+        document.documentElement.style.overflow = '';
+        if (pState.lastFocus && typeof pState.lastFocus.focus === 'function') pState.lastFocus.focus();
+      }
+
+      /* ---------------- Wiring ---------------- */
+      function wirePhysics() {
+        document.getElementById('btn-toggle-physics-list')?.addEventListener('click', () => {
+          setPhysicsListOpen(!pState.open, true);
+        });
+        document.getElementById('btn-close-physics-list')?.addEventListener('click', () => {
+          setPhysicsListOpen(false, false);
+        });
+        document.getElementById('search-physics')?.addEventListener('input', (e) => {
+          pState.search = e.target.value;
+          renderPhysics();
+        });
+        document.querySelectorAll('[data-physics-pdf]').forEach((b) => {
+          b.addEventListener('click', () => openPdf(b.getAttribute('data-physics-pdf')));
+        });
+        document.getElementById('physics-pdf-close')?.addEventListener('click', closePdf);
+        document.getElementById('physics-pdf-modal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'physics-pdf-modal') closePdf();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closePdf();
+        });
+      }
+
+      /* ---------------- Scroll choreography (own triggers; created after the main script's) ---------------- */
+      const MATH_ACCENT = '#5B7BFF';
+
+      function applyChapterVisuals(chapterId, accent, textColor) {
+        document.documentElement.style.setProperty('--active-accent', accent);
+        const wc = document.getElementById('webgl-container');
+        if (wc) wc.style.opacity = '0.38';
+        const homeBg = document.getElementById('bg-home');
+        if (homeBg) homeBg.style.opacity = '0.2';
+        document.querySelectorAll('.nav-pill').forEach((p) => {
+          const on = p.getAttribute('data-nav') === chapterId;
+          p.style.backgroundColor = on ? accent : 'transparent';
+          p.style.color = on ? textColor : 'rgba(255,255,255,0.72)';
+        });
+      }
+      const applyPhysicsVisuals = () => applyChapterVisuals('chapter-physics', ACCENT, '#000000');
+      const applyMathVisuals = () => applyChapterVisuals('chapter-mathematics', MATH_ACCENT, '#FFFFFF');
+
+      const revealedHeroes = new Set();
+      function revealHero(containerId) {
+        if (revealedHeroes.has(containerId)) return;
+        revealedHeroes.add(containerId);
+        if (!window.gsap || reducedMotion) return;
+        const blocks = document.querySelectorAll(`#${containerId} > *`);
+        gsap.fromTo(blocks, { opacity: 0, y: 18 }, {
+          opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out', clearProps: 'opacity,transform',
+        });
+      }
+
+      function initPhysicsScroll() {
+        if (!window.gsap || !window.ScrollTrigger) return;
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.to('#bg-physics', {
+          clipPath: 'circle(155% at 74% 50%)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#chapter-physics',
+            start: 'top 92%',
+            end: 'top 12%',
+            scrub: 0.45,
+          },
+        });
+
+        ScrollTrigger.create({
+          trigger: '#chapter-physics',
+          start: 'top 60%',
+          end: 'bottom 45%',
+          onEnter: () => { applyPhysicsVisuals(); revealHero('physics-reveal'); },
+          onEnterBack: applyPhysicsVisuals,
+        });
+
+        ScrollTrigger.create({
+          trigger: '#physics-list',
+          start: 'top 62%',
+          end: 'bottom 35%',
+          onEnter: applyPhysicsVisuals,
+          onEnterBack: applyPhysicsVisuals,
+        });
+
+        gsap.to('#bg-mathematics', {
+          clipPath: 'circle(155% at 74% 50%)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#chapter-mathematics',
+            start: 'top 92%',
+            end: 'top 12%',
+            scrub: 0.45,
+          },
+        });
+
+        ScrollTrigger.create({
+          trigger: '#chapter-mathematics',
+          start: 'top 60%',
+          end: 'bottom 45%',
+          onEnter: () => { applyMathVisuals(); revealHero('math-reveal'); },
+          onEnterBack: applyMathVisuals,
+        });
+
+        ScrollTrigger.refresh();
+      }
+
+      function startScroll() {
+        // Wait until the main script has finished its own ScrollTrigger setup
+        let tries = 0;
+        const wait = () => {
+          if (window.gsap && window.ScrollTrigger) {
+            setTimeout(initPhysicsScroll, 700);
+          } else if (tries++ < 60) {
+            setTimeout(wait, 250);
+          }
+        };
+        wait();
+      }
+
+      const homeStat = document.getElementById('stat-physics-count');
+      if (homeStat) homeStat.textContent = String(PHYSICS_STUDENTS.length).padStart(2, '0');
+
+      renderPhysics();
+      wirePhysics();
+      if (document.readyState === 'complete') startScroll();
+      else window.addEventListener('load', startScroll);
     })();
   </script>
 </body>
