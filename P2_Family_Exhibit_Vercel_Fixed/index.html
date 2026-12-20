@@ -1,0 +1,3065 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P2 Family — Mechanical &amp; Electrical Teams</title>
+
+  <!-- Google Fonts: Distinctive Museum Serif (Instrument Serif), Clean UI (Inter), Tech Mono (JetBrains Mono), Comic Sans fallback (Comic Neue) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+              sans: ['"Inter"', 'system-ui', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace'],
+              comic: ['"Comic Sans MS"', '"Comic Sans"', '"Comic Neue"', 'cursive'],
+            },
+            colors: {
+              neonGreen: '#39FF14',
+              neonRed: '#FF2A3A',
+              glowGold: '#FFD043',
+            },
+          },
+        },
+      };
+    }
+  </script>
+
+  <!-- Core Libraries: Three.js (r128), GSAP + ScrollTrigger, Lenis (Zero Audio Libraries) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer></script>
+
+  <style>
+    :root {
+      --accent-green: #39FF14;
+      --accent-red: #FF2A3A;
+      --accent-gold: #FFD043;
+      --accent-moon: #FFE680;
+      --active-accent: #39FF14;
+      --intro-accent: #39FF14;
+      --bg-void: #030508;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg-void);
+      color: #f4f5f4;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: clip;
+      scroll-behavior: auto; /* Handled by Lenis */
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-void);
+      color: #f4f5f4;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Preloader Midnight Night Sky Aesthetic */
+    #preloader {
+      background:
+        radial-gradient(ellipse at 50% 40%, #0d131d 0%, #05070b 65%, #020305 100%);
+    }
+
+    /* Subtle Editorial Film Grain Overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: radial-gradient(rgba(255, 244, 196, 0.5) 0.5px, transparent 0.5px);
+      background-size: 3px 3px;
+    }
+
+    /* Circular Wipe Fixed Chapter Background Layers */
+    .chapter-bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      will-change: clip-path, opacity;
+    }
+
+    #bg-home {
+      z-index: 1;
+      background:
+        radial-gradient(circle at 74% 48%, rgba(57, 255, 20, 0.21) 0%, rgba(10, 38, 16, 0.34) 36%, #03060a 76%);
+      transition: opacity 0.6s ease;
+    }
+
+    #bg-mechanical {
+      z-index: 2;
+      clip-path: circle(0% at 24% 52%);
+      background:
+        radial-gradient(circle at 26% 50%, rgba(255, 42, 58, 0.24) 0%, rgba(56, 8, 18, 0.36) 38%, #050205 78%);
+    }
+
+    #bg-electrical {
+      z-index: 3;
+      clip-path: circle(0% at 74% 50%);
+      background:
+        radial-gradient(circle at 74% 50%, rgba(255, 208, 67, 0.24) 0%, rgba(62, 42, 8, 0.34) 38%, #060403 78%);
+    }
+
+    #bg-credits {
+      z-index: 4;
+      clip-path: circle(0% at 50% 50%);
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 230, 128, 0.14) 0%, rgba(28, 38, 66, 0.22) 38%, #030408 82%);
+    }
+
+    /* Night Sky, Yellow Stars, Moon & Floating ESP32 Electronics Clouds Layer */
+    #atmosphere-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 6;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Fixed Three.js 3D ESP32 Mechatronics Core Stage */
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    #webgl-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: auto;
+      touch-action: pan-y; /* Keeps mobile vertical scrolling effortless */
+      cursor: grab;
+    }
+    #webgl-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Collapsible Team List Panel */
+    .team-drawer-panel {
+      display: none;
+      opacity: 0;
+    }
+    .team-drawer-panel.is-open {
+      display: block;
+    }
+
+    /* Museum Headline Typography */
+    .exhibit-headline {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: clamp(3.3rem, 7.6vw, 7.2rem);
+      line-height: 0.94;
+      letter-spacing: -0.022em;
+      font-weight: 400;
+    }
+
+    .exhibit-subheadline {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: clamp(2.1rem, 4.2vw, 3.6rem);
+      line-height: 1.02;
+      letter-spacing: -0.015em;
+      font-weight: 400;
+    }
+
+    /* Editorial Staggered Letter Reveal */
+    .split-char {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    /* Sleek Museum Range Slider */
+    input[type='range'].exhibit-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type='range'].exhibit-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--active-accent);
+      border: 2px solid #050505;
+      box-shadow: 0 0 14px var(--active-accent);
+      transition: transform 0.18s ease, box-shadow 0.25s ease, background-color 0.35s ease;
+    }
+
+    input[type='range'].exhibit-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.22);
+    }
+
+    input[type='range'].exhibit-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--active-accent);
+      border: 2px solid #050505;
+      box-shadow: 0 0 14px var(--active-accent);
+      transition: transform 0.18s ease, background-color 0.35s ease;
+    }
+
+    /* Glass Museum Surface */
+    .museum-glass {
+      background: rgba(8, 10, 14, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    .directory-surface {
+      background: rgba(7, 8, 12, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Mobile Menu Drawer */
+    #mobile-nav-drawer {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #mobile-nav-drawer.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Intro Stage Specifics (Preserved Unchanged) */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: #000000;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro-comic {
+      font-family: 'Comic Sans MS', 'Comic Sans', 'Comic Neue', cursive;
+      font-weight: 700;
+    }
+
+    #intro-accent-wipe {
+      position: absolute;
+      inset: 0;
+      background: var(--intro-accent);
+      clip-path: circle(0% at 50% 50%);
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* Smooth Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #05070b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 230, 128, 0.24);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 230, 128, 0.45);
+    }
+
+    /* Compact Audio Equalizer & Autoplay Unlock Pulse */
+    @keyframes audioEqBounce {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+    .audio-eq-bar {
+      transform-origin: bottom;
+      animation: audioEqBounce 0.8s ease-in-out infinite;
+    }
+    .audio-eq-bar:nth-child(2) { animation-delay: 0.18s; }
+    .audio-eq-bar:nth-child(3) { animation-delay: 0.34s; }
+    .audio-eq-paused .audio-eq-bar {
+      animation: none;
+      transform: scaleY(0.24);
+    }
+
+    /* Reduced Motion Preferences */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.15s !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#030508] text-[#f4f5f4] selection:bg-[#FFE680] selection:text-black">
+
+  <!-- ==================== 1. LOADING SCREEN ==================== -->
+  <div id="preloader" class="fixed inset-0 z-[110] flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+    <div class="w-full max-w-xs space-y-5 text-center">
+      <div class="font-mono text-[11px] uppercase tracking-[0.28em] text-[#FFE680]/75">
+        P2 Family
+      </div>
+      <div class="font-serif text-4xl sm:text-5xl tracking-tight text-white">
+        Loading Teams
+      </div>
+      <div class="relative w-full h-[2px] bg-white/15 rounded-full overflow-hidden">
+        <div id="preloader-bar" class="h-full w-0 bg-[#39FF14] shadow-[0_0_16px_#39FF14] transition-all duration-200"></div>
+      </div>
+      <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">
+        <span id="preloader-status">Starting</span>
+        <span id="preloader-pct" class="tabular-nums text-white">00%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. INTRO ANIMATION (7.875s, SVG + GSAP — PRESERVED UNCHANGED) ==================== -->
+  <div id="intro-overlay" role="dialog" aria-label="Introduction Animation" class="select-none">
+    <!-- Background Faint Drafting Guide Lines -->
+    <svg id="intro-guides" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"
+         class="absolute inset-0 w-full h-full pointer-events-none opacity-0">
+      <g stroke="rgba(255,255,255,0.09)" stroke-width="1" fill="none">
+        <!-- Crosshairs & Golden Ratios -->
+        <line x1="720" y1="0" x2="720" y2="900" stroke-dasharray="6 8" />
+        <line x1="0" y1="450" x2="1440" y2="450" stroke-dasharray="6 8" />
+        <circle cx="720" cy="450" r="145" />
+        <circle cx="720" cy="450" r="220" stroke-dasharray="4 10" />
+        <circle cx="720" cy="450" r="340" stroke="rgba(255,255,255,0.045)" />
+        <line x1="480" y1="210" x2="960" y2="690" stroke="rgba(255,255,255,0.05)" />
+        <line x1="960" y1="210" x2="480" y2="690" stroke="rgba(255,255,255,0.05)" />
+        <!-- Corner Engineering Ticks -->
+        <path d="M56 96 L56 56 L96 56" stroke="rgba(255,255,255,0.22)" />
+        <path d="M1384 96 L1384 56 L1344 56" stroke="rgba(255,255,255,0.22)" />
+        <path d="M56 804 L56 844 L96 844" stroke="rgba(255,255,255,0.22)" />
+        <path d="M1384 804 L1384 844 L1344 844" stroke="rgba(255,255,255,0.22)" />
+      </g>
+    </svg>
+
+    <!-- Stage 1 & 2A: Center Logo Vector Draw & Fill -->
+    <div id="intro-logo-stage" class="relative z-10 flex items-center justify-center w-[210px] h-[210px] sm:w-[250px] sm:h-[250px]">
+      <!-- Subtle Halo -->
+      <div id="intro-logo-glow" class="absolute inset-0 rounded-full opacity-0 blur-3xl transition-colors"
+           style="background: radial-gradient(circle, var(--intro-accent) 0%, transparent 70%);"></div>
+
+      <!-- User Logo Slot (Exact Shape Preserved) -->
+      <div id="intro-logo-host" class="relative w-full h-full flex items-center justify-center">
+        <svg id="user-logo-svg" viewBox="0 0 200 200" class="w-full h-full overflow-visible" aria-label="P2 Mechatronics Logo">
+          <polygon class="logo-draw logo-fill-accent"
+            points="100,14 174,57 174,143 100,186 26,143 26,57"
+            fill="var(--intro-accent)" fill-opacity="0"
+            stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" />
+          <polygon class="logo-draw"
+            points="100,30 160,65 160,135 100,170 40,135 40,65"
+            fill="#050505" fill-opacity="0"
+            stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
+          <!-- Mechanical Precision Gear Teeth Ring -->
+          <path class="logo-draw"
+            d="M100 48 L108 58 L121 54 L125 66 L138 69 L136 82 L147 90 L139 101 L145 113 L133 119 L133 132 L120 133 L114 145 L100 139 L86 145 L80 133 L67 132 L67 119 L55 113 L61 101 L53 90 L64 82 L62 69 L75 66 L79 54 L92 58 Z"
+            fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" />
+          <!-- Electrical Lightning Bolt Core -->
+          <path class="logo-draw logo-fill-white"
+            d="M106 64 L78 106 L99 106 L92 138 L123 94 L101 94 Z"
+            fill="#FFFFFF" fill-opacity="0"
+            stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" />
+          <!-- Calibration Dots -->
+          <circle class="logo-draw" cx="100" cy="14" r="3.5" fill="none" stroke="#FFFFFF" stroke-width="2" />
+          <circle class="logo-draw" cx="100" cy="186" r="3.5" fill="none" stroke="#FFFFFF" stroke-width="2" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Stage 2B & 3A: Gaming Neon Laptop Cut (SVG) -->
+    <div id="intro-laptop-stage" class="absolute inset-0 z-10 flex items-center justify-center opacity-0 pointer-events-none">
+      <div id="intro-laptop-camera" class="w-[92vw] max-w-[960px] will-change-transform">
+        <svg viewBox="0 0 1000 620" class="w-full h-auto drop-shadow-[0_30px_90px_rgba(0,0,0,0.95)]">
+          <!-- Neon Floor Glow -->
+          <ellipse cx="500" cy="542" rx="400" ry="30" fill="var(--intro-accent)" opacity="0.24" />
+          <!-- Laptop Lid Outer Frame -->
+          <rect x="132" y="54" width="736" height="436" rx="22" fill="#0d0d10" stroke="#2c2c34" stroke-width="3" />
+          <!-- Gaming Neon Lid Accent Strips -->
+          <path d="M132 100 L132 450" stroke="var(--intro-accent)" stroke-width="3" opacity="0.85" />
+          <path d="M868 100 L868 450" stroke="var(--intro-accent)" stroke-width="3" opacity="0.85" />
+          <!-- Screen Display Glass -->
+          <rect x="156" y="78" width="688" height="388" rx="10" fill="#040506" stroke="#1d1d24" stroke-width="2" />
+          <!-- Desktop Wallpaper Subtle Grid -->
+          <g opacity="0.22">
+            <line x1="156" y1="272" x2="844" y2="272" stroke="var(--intro-accent)" stroke-width="1" stroke-dasharray="8 8" />
+            <line x1="500" y1="78" x2="500" y2="466" stroke="var(--intro-accent)" stroke-width="1" stroke-dasharray="8 8" />
+            <circle cx="500" cy="272" r="110" fill="none" stroke="var(--intro-accent)" stroke-width="1" />
+          </g>
+          <!-- Desktop Window Preview Frame -->
+          <rect x="290" y="138" width="420" height="238" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+          <circle cx="310" cy="158" r="4" fill="#ff5f57" />
+          <circle cx="324" cy="158" r="4" fill="#febc2e" />
+          <circle cx="338" cy="158" r="4" fill="#28c840" />
+          <text x="500" y="162" text-anchor="middle" fill="#b4b8b5" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2">P2 LAUNCHER</text>
+
+          <!-- Target App Icon Slot inside Laptop -->
+          <g id="laptop-app-icon" transform="translate(446, 206)">
+            <rect x="0" y="0" width="108" height="108" rx="24" fill="#050505" stroke="var(--intro-accent)" stroke-width="4" />
+            <g transform="translate(14,14) scale(0.4)" id="laptop-mini-logo-slot">
+              <polygon points="100,14 174,57 174,143 100,186 26,143 26,57" fill="var(--intro-accent)" stroke="#FFFFFF" stroke-width="5" />
+              <path d="M106 60 L74 108 L99 108 L90 144 L128 92 L101 92 Z" fill="#050505" stroke="#FFFFFF" stroke-width="4" />
+            </g>
+          </g>
+          <text x="500" y="346" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="13" letter-spacing="3">MECHATRONICS OS</text>
+
+          <!-- Taskbar Dock -->
+          <rect x="330" y="424" width="340" height="32" rx="10" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+          <rect x="444" y="432" width="16" height="16" rx="4" fill="#3a3f4b" />
+          <rect x="468" y="432" width="16" height="16" rx="4" fill="#3a3f4b" />
+          <rect x="492" y="430" width="20" height="20" rx="5" fill="var(--intro-accent)" />
+          <rect x="520" y="432" width="16" height="16" rx="4" fill="#3a3f4b" />
+          <rect x="544" y="432" width="16" height="16" rx="4" fill="#3a3f4b" />
+
+          <!-- Gaming Keyboard Base Deck -->
+          <polygon points="132,492 868,492 952,550 48,550" fill="#121216" stroke="#2c2c35" stroke-width="2" />
+          <polygon points="148,500 852,500 910,536 90,536" fill="#0a0a0d" />
+          <!-- RGB Key Rows -->
+          <g fill="none" stroke="var(--intro-accent)" stroke-width="1.5" opacity="0.62">
+            <line x1="168" y1="509" x2="832" y2="509" stroke-dasharray="18 7" />
+            <line x1="148" y1="519" x2="852" y2="519" stroke-dasharray="22 7" />
+            <line x1="130" y1="529" x2="870" y2="529" stroke-dasharray="26 8" />
+          </g>
+          <!-- Trackpad -->
+          <polygon points="438,539 562,539 572,547 428,547" fill="#1a1a20" stroke="var(--intro-accent)" stroke-width="1" opacity="0.8" />
+          <!-- Front Chassis Edge -->
+          <rect x="48" y="550" width="904" height="16" rx="6" fill="#0c0c10" />
+          <line x1="120" y1="558" x2="880" y2="558" stroke="var(--intro-accent)" stroke-width="2.5" opacity="0.85" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Stage 3B: Browser Tab Zoom Cut (SVG) -->
+    <div id="intro-browser-stage" class="absolute inset-0 z-10 flex items-center justify-center opacity-0 pointer-events-none bg-black">
+      <div id="intro-browser-camera" class="w-[95vw] max-w-[1040px] will-change-transform">
+        <svg viewBox="0 0 1100 320" class="w-full h-auto">
+          <!-- Window Top Shell -->
+          <rect x="20" y="30" width="1060" height="260" rx="22" fill="#0c0c10" stroke="#2c2c34" stroke-width="3" />
+          <!-- Tab Strip Header -->
+          <path d="M22 86 L1078 86" stroke="#24242b" stroke-width="2" />
+          <!-- macOS Window Lights -->
+          <circle cx="58" cy="60" r="8" fill="#ff5f57" />
+          <circle cx="84" cy="60" r="8" fill="#febc2e" />
+          <circle cx="110" cy="60" r="8" fill="#28c840" />
+          <!-- Inactive Tab -->
+          <rect x="148" y="42" width="190" height="44" rx="10" fill="rgba(255,255,255,0.03)" />
+          <text x="176" y="69" fill="#6f7279" font-family="Inter, sans-serif" font-size="14">CAD Assemblies</text>
+          <!-- Active Highlighted Tab -->
+          <path d="M352 86 L352 48 Q352 38 364 38 L704 38 Q716 38 716 48 L716 86 Z" fill="#17171d" stroke="var(--intro-accent)" stroke-width="2" />
+          <line x1="364" y1="86" x2="704" y2="86" stroke="var(--intro-accent)" stroke-width="4" />
+          <!-- Favicon inside Active Tab -->
+          <g transform="translate(370, 47)" id="tab-mini-logo-slot">
+            <rect width="30" height="30" rx="7" fill="#050505" stroke="var(--intro-accent)" stroke-width="2" />
+            <g transform="translate(3,3) scale(0.12)">
+              <polygon points="100,14 174,57 174,143 100,186 26,143 26,57" fill="var(--intro-accent)" stroke="#fff" stroke-width="8" />
+              <path d="M106 60 L74 108 L99 108 L90 144 L128 92 L101 92 Z" fill="#050505" />
+            </g>
+          </g>
+          <text x="414" y="69" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="600" font-size="17">P2 Mechatronics &amp; Electrical</text>
+          <text x="692" y="69" fill="#9ea0a6" font-family="Inter, sans-serif" font-size="18">×</text>
+          <!-- Address Bar -->
+          <rect x="44" y="106" width="1012" height="52" rx="14" fill="#060608" stroke="#2c2c34" stroke-width="2" />
+          <circle cx="76" cy="132" r="8" fill="none" stroke="var(--intro-accent)" stroke-width="2.2" />
+          <text x="102" y="138" fill="#dfe2e0" font-family="JetBrains Mono, monospace" font-size="18">https://p2-family.edu/exhibit/mechatronics</text>
+          <!-- Live Page Preview Strip Below -->
+          <rect x="44" y="182" width="1012" height="82" rx="14" fill="#090b09" stroke="rgba(255,255,255,0.08)" />
+          <rect x="74" y="206" width="140" height="12" rx="6" fill="var(--intro-accent)" opacity="0.85" />
+          <rect x="74" y="230" width="380" height="18" rx="6" fill="rgba(255,255,255,0.22)" />
+          <circle cx="940" cy="223" r="24" fill="none" stroke="var(--intro-accent)" stroke-width="2.5" stroke-dasharray="10 6" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Stage 4: Big Comic Sans Taglines (One at a Time) -->
+    <div id="intro-tagline-stage" class="absolute inset-0 z-20 flex items-center justify-center p-6 pointer-events-none bg-black opacity-0">
+      <div id="intro-tag-1" class="intro-comic absolute text-center leading-tight opacity-0 px-4"
+           style="font-size: clamp(2.4rem, 7.5vw, 6.2rem); color: #FFFFFF; text-shadow: 0 0 36px rgba(255,255,255,0.28);">
+        Made for <span style="color: var(--intro-accent);">P2 family</span>
+      </div>
+      <div id="intro-tag-2" class="intro-comic absolute text-center leading-tight opacity-0 px-4"
+           style="font-size: clamp(2.4rem, 7.5vw, 6.2rem); color: #FFFFFF; text-shadow: 0 0 36px rgba(255,255,255,0.28);">
+        Built by <span style="color: var(--intro-accent);">Nitin S :).</span>
+      </div>
+    </div>
+
+    <!-- Stage 5: Accent Color Wipe -->
+    <div id="intro-accent-wipe"></div>
+
+    <!-- Skip Intro Button & Timeline Progress Bar -->
+    <button id="btn-skip-intro" type="button"
+      class="absolute bottom-6 right-6 z-30 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-mono text-[11px] uppercase tracking-[0.2em] backdrop-blur-md transition cursor-pointer">
+      Skip Intro →
+    </button>
+    <div class="absolute bottom-0 left-0 right-0 h-[3px] bg-white/10 z-30">
+      <div id="intro-progress-bar" class="h-full w-0" style="background: var(--intro-accent);"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 2B. BACKGROUND AUDIO TRACKS ==================== -->
+  <!-- Keep the /audio folder beside this index.html when previewing or deploying. -->
+  <audio id="audio-intro" preload="auto" playsinline>
+    <source src="./audio/video-project-3.m4a" type="audio/mp4" />
+  </audio>
+  <audio id="audio-main" preload="auto" loop playsinline>
+    <source src="./audio/the-end-of-the-world.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- ==================== 3. CIRCULAR WIPE CHAPTER BACKGROUNDS + NIGHT SKY CLOUDS ==================== -->
+  <div id="bg-home" class="chapter-bg-layer" aria-hidden="true"></div>
+  <div id="bg-mechanical" class="chapter-bg-layer" aria-hidden="true"></div>
+  <div id="bg-electrical" class="chapter-bg-layer" aria-hidden="true"></div>
+  <div id="bg-credits" class="chapter-bg-layer" aria-hidden="true"></div>
+
+  <!-- Night sky yellow stars, glowing moon & drifting clouds carrying ESP32 / electronic parts -->
+  <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Grain -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- ==================== 4. FIXED THREE.JS 3D ESP32 MECHATRONICS CORE ==================== -->
+  <div id="webgl-container" aria-hidden="true">
+    <canvas id="webgl-canvas"></canvas>
+  </div>
+
+  <!-- ==================== 5. PERSISTENT EDITORIAL HEADER ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8 py-4 flex items-center justify-between pointer-events-none">
+    <!-- Brand Mark -->
+    <a href="#chapter-home" data-scroll-target="#chapter-home"
+       class="pointer-events-auto flex items-center gap-3 px-3.5 py-2 rounded-full museum-glass hover:border-white/30 transition">
+      <div class="w-6 h-6 flex items-center justify-center shrink-0">
+        <svg viewBox="0 0 200 200" class="w-6 h-6">
+          <polygon points="100,14 174,57 174,143 100,186 26,143 26,57" fill="var(--active-accent)" stroke="#fff" stroke-width="10" />
+          <path d="M106 60 L74 108 L99 108 L90 144 L128 92 L101 92 Z" fill="#050505" />
+        </svg>
+      </div>
+      <div class="flex flex-col leading-none">
+        <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-white/95">P2 Teams</span>
+        <span class="font-sans text-[10px] text-white/55 hidden sm:block">Mech &amp; Elec</span>
+      </div>
+    </a>
+
+    <!-- Chapter Navigation Pills (Desktop) -->
+    <nav aria-label="Story Chapters" class="pointer-events-auto hidden md:flex items-center gap-1 p-1.5 rounded-full museum-glass">
+      <button type="button" data-nav="chapter-home" data-scroll-target="#chapter-home"
+        class="nav-pill px-3.5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.18em] transition text-black bg-[#39FF14] cursor-pointer">
+        01 Home
+      </button>
+      <button type="button" data-nav="chapter-mechanical" data-scroll-target="#chapter-mechanical"
+        class="nav-pill px-3.5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.18em] transition text-white/70 hover:text-white cursor-pointer">
+        02 Mech
+      </button>
+      <button type="button" data-nav="chapter-electrical" data-scroll-target="#chapter-electrical"
+        class="nav-pill px-3.5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.18em] transition text-white/70 hover:text-white cursor-pointer">
+        03 Elec
+      </button>
+      <button type="button" data-nav="chapter-credits" data-scroll-target="#chapter-credits"
+        class="nav-pill px-3.5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.18em] transition text-white/70 hover:text-white cursor-pointer">
+        04 Credits
+      </button>
+    </nav>
+
+    <!-- Action Buttons -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="btn-replay-intro" type="button" title="Replay Intro Animation"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full museum-glass font-mono text-[10px] uppercase tracking-[0.18em] text-white/90 hover:text-white hover:border-white/35 transition cursor-pointer">
+        <span>↺</span> <span>Intro</span>
+      </button>
+      <button id="btn-mobile-menu" type="button" aria-label="Toggle navigation menu" aria-expanded="false"
+        class="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full museum-glass font-mono text-[10px] uppercase tracking-[0.18em] text-white cursor-pointer">
+        <span>Menu</span><span id="mobile-menu-symbol">+</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Dropdown Navigation -->
+  <div id="mobile-nav-drawer" class="md:hidden fixed top-20 left-4 right-4 z-50 rounded-3xl museum-glass p-4 shadow-2xl">
+    <nav class="flex flex-col gap-1.5">
+      <button type="button" data-nav="chapter-home" data-scroll-target="#chapter-home"
+        class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl font-mono text-[11px] uppercase tracking-[0.2em] text-white hover:bg-white/10 transition cursor-pointer">
+        01 Home
+      </button>
+      <button type="button" data-nav="chapter-mechanical" data-scroll-target="#chapter-mechanical"
+        class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl font-mono text-[11px] uppercase tracking-[0.2em] text-white hover:bg-white/10 transition cursor-pointer">
+        02 Mech
+      </button>
+      <button type="button" data-nav="chapter-electrical" data-scroll-target="#chapter-electrical"
+        class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl font-mono text-[11px] uppercase tracking-[0.2em] text-white hover:bg-white/10 transition cursor-pointer">
+        03 Elec
+      </button>
+      <button type="button" data-nav="chapter-credits" data-scroll-target="#chapter-credits"
+        class="mobile-nav-item w-full text-left px-4 py-3 rounded-2xl font-mono text-[11px] uppercase tracking-[0.2em] text-white hover:bg-white/10 transition cursor-pointer">
+        04 Credits
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== 6. MAIN SCROLLABLE STORY DOCUMENT ==================== -->
+  <main class="relative z-20">
+
+    <!-- CHAPTER 1: HOME (Neon Green & Black) -->
+    <section id="chapter-home" class="relative min-h-screen w-full flex flex-col justify-center px-6 sm:px-12 lg:px-20 pt-28 pb-28">
+      <div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-10">
+        <!-- Left Typography Column -->
+        <div class="lg:col-span-5 space-y-6 hero-stagger">
+          <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full border border-[#39FF14]/35 bg-[#39FF14]/10 font-mono text-[10px] uppercase tracking-[0.24em] text-[#39FF14]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#39FF14] animate-pulse"></span>
+            01 / 04 · P2 Family
+          </div>
+
+          <h1 class="exhibit-headline text-white" data-split-title>
+            Project <br />
+            <span class="italic text-[#39FF14]">Teams.</span>
+          </h1>
+
+          <p class="max-w-md text-[15px] sm:text-base font-light leading-relaxed text-white/75">
+            Find your Mechanical and Electrical team members.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" data-scroll-target="#chapter-mechanical"
+              class="px-5 py-3 rounded-full bg-[#39FF14] text-black font-mono text-[11px] font-medium uppercase tracking-[0.2em] hover:brightness-110 transition cursor-pointer shadow-[0_0_28px_rgba(57,255,20,0.3)]">
+              Mechanical ↓
+            </button>
+            <button type="button" data-scroll-target="#chapter-electrical"
+              class="px-5 py-3 rounded-full border border-[#FFD043]/45 bg-black/45 text-[#FFD043] hover:border-[#FFD043] font-mono text-[11px] uppercase tracking-[0.18em] backdrop-blur-md transition cursor-pointer">
+              Electrical ↓
+            </button>
+          </div>
+
+          <div class="pt-5 border-t border-white/12 grid grid-cols-2 gap-6 max-w-xs">
+            <div>
+              <div id="stat-mech-count" class="font-serif text-3xl text-white">00</div>
+              <div class="font-mono text-[9px] uppercase tracking-[0.2em] text-white/55">Mech Teams</div>
+            </div>
+            <div>
+              <div id="stat-elec-count" class="font-serif text-3xl text-white">00</div>
+              <div class="font-mono text-[9px] uppercase tracking-[0.2em] text-white/55">Elec Teams</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column Open for 3D ESP32 Mechatronics Core -->
+        <div class="lg:col-span-7 min-h-[34vh] sm:min-h-[42vh] lg:min-h-[65vh] pointer-events-none"></div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2A: MECHANICAL (Neon Red & Black — Text Right, 3D Left) -->
+    <section id="chapter-mechanical" class="relative min-h-screen w-full flex flex-col justify-center px-6 sm:px-12 lg:px-20 pt-28 pb-16">
+      <div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-10">
+        <div class="lg:col-span-6 order-2 lg:order-1 min-h-[30vh] lg:min-h-[60vh] pointer-events-none"></div>
+
+        <div class="lg:col-span-6 order-1 lg:order-2 lg:pl-10 space-y-6 mech-reveal">
+          <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full border border-[#FF2A3A]/40 bg-[#FF2A3A]/10 font-mono text-[10px] uppercase tracking-[0.24em] text-[#FF2A3A]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#FF2A3A]"></span>
+            02 / 04 · Mechanical
+          </div>
+
+          <h2 class="exhibit-headline text-white" data-split-title>
+            Mechanical <br />
+            <span class="italic text-[#FF2A3A]">Teams.</span>
+          </h2>
+
+          <p class="max-w-md text-[15px] sm:text-base font-light leading-relaxed text-white/75">
+            Teams, team members, and presentation remarks.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" id="btn-toggle-mech-list"
+              class="px-5 py-3 rounded-full bg-[#FF2A3A] text-white font-mono text-[11px] font-medium uppercase tracking-[0.2em] hover:brightness-110 transition cursor-pointer shadow-[0_0_28px_rgba(255,42,58,0.35)]">
+              Show Mechanical Teams ↓
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2B: MECHANICAL TEAMS LIST (Revealed smoothly by button) -->
+    <section id="mechanical-list" class="team-drawer-panel relative w-full px-5 sm:px-10 lg:px-20 pt-8 pb-28">
+      <div class="w-full max-w-6xl mx-auto">
+        <div class="directory-surface rounded-[2rem] border border-[#FF2A3A]/35 p-6 sm:p-9">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/12">
+            <div>
+              <h3 class="exhibit-subheadline text-white">Mechanical Teams</h3>
+              <p id="mech-source-badge" class="text-xs font-mono text-white/55 mt-1">Team Number · Team Members · Remarks</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative w-full sm:w-56">
+                <input id="search-mech" type="search" placeholder="Search team or member..."
+                  class="w-full px-4 py-2 pl-9 rounded-full bg-black/60 border border-white/18 focus:border-[#FF2A3A] outline-none text-xs text-white placeholder-white/45 transition" />
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/45 text-xs">⌕</span>
+              </div>
+              <button type="button" id="btn-close-mech-list"
+                class="w-9 h-9 rounded-full border border-white/18 bg-white/5 hover:bg-white/15 text-white flex items-center justify-center cursor-pointer transition" title="Hide List">
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <div id="roster-mech-container" class="pt-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3A: ELECTRICAL (Glowing Gold & Black — Text Left, 3D Right) -->
+    <section id="chapter-electrical" class="relative min-h-screen w-full flex flex-col justify-center px-6 sm:px-12 lg:px-20 pt-28 pb-16">
+      <div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-10">
+        <div class="lg:col-span-6 space-y-6 elec-reveal">
+          <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full border border-[#FFD043]/40 bg-[#FFD043]/10 font-mono text-[10px] uppercase tracking-[0.24em] text-[#FFD043]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#FFD043]"></span>
+            03 / 04 · Electrical
+          </div>
+
+          <h2 class="exhibit-headline text-white" data-split-title>
+            Electrical <br />
+            <span class="italic text-[#FFD043]">Teams.</span>
+          </h2>
+
+          <p class="max-w-md text-[15px] sm:text-base font-light leading-relaxed text-white/75">
+            Electrical teams list.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" id="btn-toggle-elec-list"
+              class="px-5 py-3 rounded-full bg-[#FFD043] text-black font-mono text-[11px] font-medium uppercase tracking-[0.2em] hover:brightness-110 transition cursor-pointer shadow-[0_0_28px_rgba(255,208,67,0.3)]">
+              Show Electrical Teams ↓
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 min-h-[30vh] lg:min-h-[60vh] pointer-events-none"></div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3B: ELECTRICAL TEAMS LIST (Revealed smoothly by button) -->
+    <section id="electrical-list" class="team-drawer-panel relative w-full px-5 sm:px-10 lg:px-20 pt-8 pb-28">
+      <div class="w-full max-w-5xl mx-auto">
+        <div class="directory-surface rounded-[2rem] border border-[#FFD043]/35 p-6 sm:p-9">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/12">
+            <div>
+              <h3 class="exhibit-subheadline text-white">Electrical Teams</h3>
+              <p id="elec-source-badge" class="text-xs font-mono text-white/55 mt-1">Team Number · Team Members</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative w-full sm:w-56">
+                <input id="search-elec" type="search" placeholder="Search team or member..."
+                  class="w-full px-4 py-2 pl-9 rounded-full bg-black/60 border border-white/18 focus:border-[#FFD043] outline-none text-xs text-white placeholder-white/45 transition" />
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/45 text-xs">⌕</span>
+              </div>
+              <button type="button" id="btn-close-elec-list"
+                class="w-9 h-9 rounded-full border border-white/18 bg-white/5 hover:bg-white/15 text-white flex items-center justify-center cursor-pointer transition" title="Hide List">
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <div id="roster-elec-container" class="pt-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 4: CREDITS -->
+    <section id="chapter-credits" class="relative min-h-screen w-full flex flex-col justify-center items-center text-center px-6 sm:px-12 pt-28 pb-36">
+      <div class="w-full max-w-3xl mx-auto space-y-7 credits-reveal relative z-10">
+        <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-[#FFE680]/30 bg-white/5 font-mono text-[10px] uppercase tracking-[0.28em] text-[#FFE680]/90">
+          04 / 04 · Credits
+        </div>
+
+        <h2 class="exhibit-headline text-white" data-split-title>
+          Nitin <span class="italic text-[#FFE680]">S.</span>
+        </h2>
+
+        <p class="intro-comic text-xl sm:text-3xl tracking-tight text-white/90">
+          Made for <span class="text-[#39FF14]">P2 family</span> · Built by <span class="text-[#FFD043]">Nitin S :).</span>
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-4">
+          <button id="btn-credits-replay" type="button"
+            class="px-6 py-3 rounded-full bg-white text-black font-mono text-[11px] font-medium uppercase tracking-[0.2em] hover:bg-white/90 transition cursor-pointer">
+            ↺ Replay Intro
+          </button>
+          <button type="button" data-scroll-target="#chapter-home"
+            class="px-6 py-3 rounded-full border border-white/25 bg-black/45 text-white hover:border-white/55 font-mono text-[11px] uppercase tracking-[0.2em] backdrop-blur-md transition cursor-pointer">
+            ↑ Back to Top
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 7. INTERACTIVE LIVE 3D CONTROL CAPSULE ==================== -->
+  <div id="control-capsule" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92vw] max-w-lg pointer-events-auto">
+    <div class="museum-glass rounded-full px-3 sm:px-5 py-2.5 flex items-center gap-2.5 sm:gap-4 shadow-[0_20px_54px_rgba(0,0,0,0.82)]">
+      <!-- Live Explode / ESP32 Pulse / Cloud Drift Slider -->
+      <div class="flex-1 flex flex-col gap-1 min-w-0">
+        <div class="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em]">
+          <span class="text-white/70 truncate">Layers &amp; Pulse</span>
+          <span id="slider-readout" class="tabular-nums font-medium" style="color: var(--active-accent);">35%</span>
+        </div>
+        <input id="actuator-slider" type="range" min="0" max="100" value="35" aria-label="ESP32 Layer Separation and Cloud Pulse"
+          class="exhibit-slider" />
+      </div>
+
+      <!-- Quick Expand / Assemble Toggle -->
+      <button id="btn-explode-toggle" type="button"
+        class="shrink-0 px-3.5 py-1.5 rounded-full border border-white/18 bg-white/8 hover:bg-white/18 font-mono text-[10px] uppercase tracking-wider text-white/95 hover:text-white transition cursor-pointer">
+        Expand
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * HARDCODED TEAM DATA (Verbatim from uploaded screenshots)
+       * Mechanical: Team Number, Team Members, Remarks (presented or not)
+       * Electrical: Team Number, Team Members only
+       * ===================================================================== */
+      const MECHANICAL_TEAMS = [
+        { teamNumber: 'G1', members: ['Bhuvan', 'Penagaluri Bhavya', 'Nischal'], remarks: '' },
+        { teamNumber: 'G2', members: ['Chandresh Newton', 'Praphanjan', 'Nitya JK'], remarks: 'Presented' },
+        { teamNumber: 'G3', members: ['Pavan Rajachary T R', 'Paarth', 'Nishka'], remarks: '' },
+        { teamNumber: 'G4', members: ['Deepak M', 'Nitin S', 'Prarthana P Bhat'], remarks: 'Presented' },
+        { teamNumber: 'G5', members: ['Nishanth', 'P Naveed Khan', 'Pawani Sirohi'], remarks: '' },
+        { teamNumber: 'G6', members: ['Nikhil madhav', 'Parthasarathi', 'Dhanushree raj'], remarks: '' },
+        { teamNumber: 'G7', members: ['Pranav N Bhat', 'Rakesh K', 'Penagaluri Bhavitha'], remarks: '' },
+        { teamNumber: 'G8', members: ['Preetham M', 'Pallavi', 'Nitin O'], remarks: 'Presented' },
+        { teamNumber: 'G9', members: ['Nithila', 'Prajwal', 'Chisrith'], remarks: '' },
+        { teamNumber: 'G10', members: ['Nalini', 'Pranav', 'Oliver'], remarks: 'Presented' },
+        { teamNumber: 'G11', members: ['Pranshu', 'Nisha', 'Pranav Sudhakar'], remarks: '' },
+        { teamNumber: 'G12', members: ['Ruthvik Tej', 'Poorvika', 'Sanjit'], remarks: '' },
+        { teamNumber: 'G13', members: ['Chinmay Gajapathy Ravikiran', 'Dhwani Samirkumar Abhani', 'Praneeth Franz Pinto'], remarks: 'presented' },
+        { teamNumber: 'G14', members: ['Prajakta', 'Nitin D', 'Hemanth'], remarks: 'Presented' },
+        { teamNumber: 'G15', members: ['Charvee BS', 'Pavan Reddy G', 'Purvik'], remarks: '' },
+        { teamNumber: 'G16', members: ['Nitesh M', 'Nitya Hegde', 'Dhanush'], remarks: '' },
+        { teamNumber: 'G17', members: ['Prarthana VM', 'Atharva Patil', 'Praveen'], remarks: 'Presented' },
+        { teamNumber: 'G18', members: ['Smit patil', 'R Ajaykrishnan', 'Paavana S S'], remarks: '' },
+        { teamNumber: 'G19', members: ['Nishtha', 'P Yuvanish Kaarthik', 'Nitin R'], remarks: '' },
+        { teamNumber: 'G20', members: ['Prasanna', 'Nitin C', 'Lasya'], remarks: 'presented' },
+        { teamNumber: 'G21', members: ['Pranav B', 'Prakhya R Bhat', 'Paarth Kandelwal'], remarks: 'presented' },
+        { teamNumber: 'G22', members: ['Noyal', 'Yashvi', 'Niyati'], remarks: 'Presented' },
+        { teamNumber: 'G23', members: [], remarks: '' },
+        { teamNumber: 'G24', members: [], remarks: '' },
+        { teamNumber: 'G25', members: [], remarks: '' },
+      ];
+
+      const ELECTRICAL_TEAMS = [
+        { teamNumber: 'Team 1', members: ['Nitin S', 'Deepak M', 'Ruthvik Tej Reddy', 'Naveed Khan'] },
+        { teamNumber: 'Team 2', members: ['P R Hemanth', 'Pranav Sudhakar', 'Chandresh Newton', 'Oliver Sampras'] },
+        { teamNumber: 'Team 3', members: ['NITHIN DEVADIGA', 'P Sanjith Suhas', 'Pranit Lahiri', 'Rakesh Khannan'] },
+        { teamNumber: 'Team 4', members: ['DHANUSH P S', 'R Ajaykrishnan', 'P YUVANISH KAARTHIK', 'Nitesh M'] },
+        { teamNumber: 'Team 5', members: ['Pavan Rajachary T R', 'Nitin Chintanalli', 'Nishanth', 'Nithin R'] },
+        { teamNumber: 'Team 6', members: ['R Bhuvan', 'R Chisrith', 'Praveen R', 'Pavan Reddy G'] },
+        { teamNumber: 'Team 7', members: ['Dhwani Samirkumar Abhani', 'Pallavi Devatha', 'Yashvi Patel'] },
+        { teamNumber: 'Team 8', members: ['Noyal M Joshy', 'Patil Atharva Dattatray', 'Patil Smit Mahendra', 'Pranav B'] },
+        { teamNumber: 'Team 9', members: ['Prakhya R Bhat', 'Paarth Sharma', 'Prasanna', 'Niyati'] },
+        { teamNumber: 'Team 10', members: ['Penagaluri Bhavitha', 'Potti Pati Nalini', 'Penagaluri Bhavya', 'Nitya JK'] },
+        { teamNumber: 'Team 11', members: ['Chinmay GR', 'Prajwal S Rao', 'Praneeth Franz Pinto', 'PES2UG2AM225'] },
+        { teamNumber: 'Team 12', members: ['Dhanushree Raj', 'Nitya Hegde', 'Lasyapriya', 'Nisha SM'] },
+        { teamNumber: 'Team 13', members: [] },
+        { teamNumber: 'Team 14', members: [] },
+        { teamNumber: 'Team 15', members: ['Nischal B Omprakash', 'Nithila Kamalanathan', 'Nishtha Singh', 'Pawani Sirohi'] },
+        { teamNumber: 'Team 16', members: ['Prarthana P Bhat', 'Nishka Rao', 'Prajakta Pari'] },
+        { teamNumber: 'Team 17', members: [] },
+        { teamNumber: 'Team 18', members: [] },
+        { teamNumber: 'Team 19', members: [] },
+        { teamNumber: 'Team 20', members: ['Nitin O'] },
+        { teamNumber: 'Team 21', members: [] },
+        { teamNumber: 'Team 22', members: [] },
+        { teamNumber: 'Team 23', members: ['Prarthana VM', 'Charvee BS', 'Paavana SS', 'Poorvika SM'] },
+        { teamNumber: 'Team 24', members: ['Preetham M', 'Paarth Kandelwal', 'Pranav N Bhat', 'Nikhil Umesh Madhav'] },
+      ];
+
+      /* =====================================================================
+       * CENTRAL APPLICATION STATE & UTILITIES
+       * ===================================================================== */
+      const state = {
+        reducedMotion: Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+        scrollProgress: 0,
+        sliderValue: 35,
+        explodeOverride: false,
+        activeChapter: 'chapter-home',
+        mechListOpen: false,
+        elecListOpen: false,
+        mechSearch: '',
+        elecSearch: '',
+        mobileMenuOpen: false,
+        heroRevealedOnce: false,
+        introTimeline: null,
+        lenis: null,
+      };
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function hexToRgb(hex) {
+        const clean = String(hex || '#39FF14').replace('#', '');
+        const full = clean.length === 3
+          ? clean.split('').map((c) => c + c).join('')
+          : clean.padEnd(6, '0').slice(0, 6);
+        const num = parseInt(full, 16);
+        return {
+          r: (num >> 16) & 255,
+          g: (num >> 8) & 255,
+          b: num & 255,
+        };
+      }
+
+      /* =====================================================================
+       * EDITORIAL MOTION (Staggered Blur-to-Focus Headline Reveals)
+       * ===================================================================== */
+      const EditorialMotion = {
+        revealed: new Set(),
+
+        prepareTitles() {
+          if (state.reducedMotion) return;
+          const titles = document.querySelectorAll('[data-split-title]');
+          titles.forEach((title) => {
+            if (title.dataset.splitDone === '1') return;
+            title.dataset.splitDone = '1';
+
+            // Preserve accessible plain-text label before splitting spans
+            const plain = (title.textContent || '').replace(/\s+/g, ' ').trim();
+            if (plain) title.setAttribute('aria-label', plain);
+
+            const walk = (node) => {
+              if (node.nodeType === Node.TEXT_NODE) {
+                const text = node.textContent || '';
+                if (!text.trim()) return;
+                const frag = document.createDocumentFragment();
+                const tokens = text.split(/(\s+)/);
+                tokens.forEach((tok) => {
+                  if (!tok) return;
+                  if (/^\s+$/.test(tok)) {
+                    frag.appendChild(document.createTextNode(' '));
+                    return;
+                  }
+                  const wordWrap = document.createElement('span');
+                  wordWrap.className = 'inline-block whitespace-nowrap';
+                  wordWrap.setAttribute('aria-hidden', 'true');
+                  for (const ch of tok) {
+                    const span = document.createElement('span');
+                    span.className = 'split-char';
+                    span.textContent = ch;
+                    span.style.opacity = '0';
+                    span.style.transform = 'translateY(22px)';
+                    wordWrap.appendChild(span);
+                  }
+                  frag.appendChild(wordWrap);
+                });
+                node.parentNode.replaceChild(frag, node);
+              } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName !== 'BR') {
+                Array.from(node.childNodes).forEach(walk);
+              }
+            };
+
+            Array.from(title.childNodes).forEach(walk);
+          });
+        },
+
+        revealSection(selector) {
+          if (!selector || this.revealed.has(selector)) return;
+          const section = document.querySelector(selector);
+          if (!section) return;
+          this.revealed.add(selector);
+
+          const chars = section.querySelectorAll('.split-char');
+          if (!window.gsap || state.reducedMotion) {
+            chars.forEach((c) => {
+              c.style.opacity = '1';
+              c.style.transform = 'none';
+            });
+            return;
+          }
+
+          if (chars.length) {
+            gsap.fromTo(
+              chars,
+              { opacity: 0, y: 24, filter: 'blur(6px)' },
+              {
+                opacity: 1,
+                y: 0,
+                filter: 'blur(0px)',
+                duration: 0.72,
+                stagger: 0.02,
+                ease: 'power3.out',
+                clearProps: 'filter,transform',
+              }
+            );
+          }
+
+          const revealBlocks = section.querySelectorAll('p, .inline-flex, button');
+          if (revealBlocks.length) {
+            gsap.fromTo(
+              revealBlocks,
+              { opacity: 0, y: 14 },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.65,
+                delay: 0.14,
+                stagger: 0.05,
+                ease: 'power2.out',
+                clearProps: 'transform',
+              }
+            );
+          }
+        },
+      };
+
+      /* =====================================================================
+       * ATMOSPHERE CANVAS (Yellow Stars, Glowing Moon, Brighter Shooting Stars,
+       * Moonlit Clouds Carrying ESP32 Boards & Electronic Components)
+       * ===================================================================== */
+      const AtmosphereCanvas = {
+        canvas: null,
+        ctx: null,
+        w: 0,
+        h: 0,
+        dpr: 1,
+        rafId: null,
+        lastTs: 0,
+        elapsed: 0,
+        accentRgb: { r: 57, g: 255, b: 20 },
+        targetAccentRgb: { r: 57, g: 255, b: 20 },
+        stars: [],
+        meteors: [],
+        clouds: [],
+        parts: [],
+        cloudSprites: [],
+        partSprites: {},
+        moonSprite: null,
+        meteorSpawnTimer: 0.6,
+        initialized: false,
+
+        init() {
+          if (this.initialized) return;
+          this.canvas = document.getElementById('atmosphere-canvas');
+          if (!this.canvas) return;
+          this.ctx = this.canvas.getContext('2d');
+          if (!this.ctx) return;
+          this.initialized = true;
+
+          this.buildCloudSprites();
+          this.buildMoonSprite();
+          this.buildElectronicSprites();
+          this.resize();
+          this.seedScene();
+
+          // Pre-seed glowing shooting stars so the sky immediately feels alive
+          const initialCount = this.w < 768 ? 2 : 3;
+          for (let i = 0; i < initialCount; i++) {
+            this.spawnMeteor(true);
+          }
+
+          window.addEventListener('resize', () => this.resize(), { passive: true });
+          this.lastTs = performance.now();
+          this.loop(this.lastTs);
+        },
+
+        setAccent(cssHex) {
+          this.targetAccentRgb = hexToRgb(cssHex);
+        },
+
+        resize() {
+          if (!this.canvas || !this.ctx) return;
+          this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+          this.w = window.innerWidth;
+          this.h = window.innerHeight;
+          this.canvas.width = Math.max(1, Math.floor(this.w * this.dpr));
+          this.canvas.height = Math.max(1, Math.floor(this.h * this.dpr));
+          this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        },
+
+        buildCloudSprites() {
+          this.cloudSprites = [];
+          const variants = 3;
+          for (let v = 0; v < variants; v++) {
+            const c = document.createElement('canvas');
+            c.width = 460;
+            c.height = 190;
+            const g = c.getContext('2d');
+            const lobes = 6 + v;
+            for (let i = 0; i < lobes; i++) {
+              const t = i / (lobes - 1);
+              const x = 85 + t * 290 + (Math.random() - 0.5) * 28;
+              const arch = Math.sin(t * Math.PI);
+              const y = 118 - arch * (36 + (v % 2) * 14) + (Math.random() - 0.5) * 14;
+              const r = 46 + arch * 38 + Math.random() * 14;
+              const grad = g.createRadialGradient(x, y - r * 0.25, r * 0.08, x, y, r);
+              grad.addColorStop(0, 'rgba(130, 148, 190, 0.34)');
+              grad.addColorStop(0.45, 'rgba(54, 68, 102, 0.22)');
+              grad.addColorStop(1, 'rgba(14, 18, 30, 0)');
+              g.fillStyle = grad;
+              g.beginPath();
+              g.arc(x, y, r, 0, Math.PI * 2);
+              g.fill();
+            }
+            // Faint warm moonlight rim along top cloud ridge
+            const rim = g.createRadialGradient(230, 62, 18, 230, 74, 170);
+            rim.addColorStop(0, 'rgba(255, 234, 152, 0.14)');
+            rim.addColorStop(1, 'rgba(255, 234, 152, 0)');
+            g.fillStyle = rim;
+            g.fillRect(0, 0, 460, 190);
+            this.cloudSprites.push(c);
+          }
+        },
+
+        buildMoonSprite() {
+          const c = document.createElement('canvas');
+          c.width = 240;
+          c.height = 240;
+          const g = c.getContext('2d');
+          const cx = 120;
+          const cy = 120;
+          const r = 52;
+
+          // Outer warm atmospheric glow
+          const halo = g.createRadialGradient(cx, cy, r * 0.7, cx, cy, 118);
+          halo.addColorStop(0, 'rgba(255, 234, 148, 0.42)');
+          halo.addColorStop(0.42, 'rgba(255, 214, 106, 0.14)');
+          halo.addColorStop(1, 'rgba(255, 214, 106, 0)');
+          g.fillStyle = halo;
+          g.beginPath();
+          g.arc(cx, cy, 118, 0, Math.PI * 2);
+          g.fill();
+
+          // Moon disc body
+          const disc = g.createRadialGradient(cx - 16, cy - 18, 6, cx, cy, r);
+          disc.addColorStop(0, '#fff9d6');
+          disc.addColorStop(0.6, '#ffe896');
+          disc.addColorStop(1, '#d9b55c');
+          g.fillStyle = disc;
+          g.beginPath();
+          g.arc(cx, cy, r, 0, Math.PI * 2);
+          g.fill();
+
+          // Subtle lunar craters clipped inside disc
+          g.save();
+          g.beginPath();
+          g.arc(cx, cy, r, 0, Math.PI * 2);
+          g.clip();
+          const craters = [
+            { x: -16, y: -10, cr: 11, a: 0.12 },
+            { x: 14, y: -18, cr: 8, a: 0.1 },
+            { x: 20, y: 12, cr: 14, a: 0.14 },
+            { x: -8, y: 20, cr: 9, a: 0.1 },
+            { x: -28, y: 8, cr: 6, a: 0.09 },
+          ];
+          craters.forEach((cr) => {
+            g.fillStyle = `rgba(140, 108, 42, ${cr.a})`;
+            g.beginPath();
+            g.arc(cx + cr.x, cy + cr.y, cr.cr, 0, Math.PI * 2);
+            g.fill();
+          });
+          g.restore();
+
+          this.moonSprite = c;
+        },
+
+        buildElectronicSprites() {
+          const make = (w, h, drawFn) => {
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const g = c.getContext('2d');
+            drawFn(g, w, h);
+            return c;
+          };
+
+          // 1. ESP32-WROOM-32 Dev Board
+          this.partSprites.esp32 = make(120, 76, (g) => {
+            g.fillStyle = '#141a21';
+            g.strokeStyle = 'rgba(255,230,128,0.45)';
+            g.lineWidth = 1.6;
+            g.fillRect(10, 14, 100, 48);
+            g.strokeRect(10, 14, 100, 48);
+
+            // Header pins top & bottom
+            g.fillStyle = '#e5be53';
+            for (let i = 0; i < 12; i++) {
+              g.fillRect(16 + i * 7.6, 10, 3.2, 5);
+              g.fillRect(16 + i * 7.6, 61, 3.2, 5);
+            }
+
+            // Brushed aluminum RF shield can
+            const rf = g.createLinearGradient(34, 22, 80, 54);
+            rf.addColorStop(0, '#cfd5de');
+            rf.addColorStop(1, '#7c8798');
+            g.fillStyle = rf;
+            g.fillRect(36, 22, 46, 32);
+            g.fillStyle = 'rgba(20,26,33,0.75)';
+            g.font = 'bold 7px monospace';
+            g.fillText('ESP32', 47, 40);
+
+            // Meander PCB antenna
+            g.strokeStyle = '#d4aa42';
+            g.lineWidth = 1.5;
+            g.beginPath();
+            g.moveTo(86, 26);
+            g.lineTo(102, 26);
+            g.lineTo(102, 32);
+            g.lineTo(88, 32);
+            g.lineTo(88, 38);
+            g.lineTo(102, 38);
+            g.lineTo(102, 44);
+            g.lineTo(88, 44);
+            g.stroke();
+
+            // Micro-USB port
+            g.fillStyle = '#9aa3b0';
+            g.fillRect(6, 30, 8, 16);
+
+            // Status LED dot
+            g.fillStyle = '#39ff14';
+            g.beginPath();
+            g.arc(24, 26, 2.4, 0, Math.PI * 2);
+            g.fill();
+          });
+
+          // 2. Axial Color-Band Resistor
+          this.partSprites.resistor = make(96, 40, (g) => {
+            g.strokeStyle = '#bcc4d0';
+            g.lineWidth = 2.6;
+            g.beginPath();
+            g.moveTo(6, 20);
+            g.lineTo(90, 20);
+            g.stroke();
+
+            g.fillStyle = '#d9be8d';
+            g.beginPath();
+            g.roundRect(24, 10, 48, 20, 8);
+            g.fill();
+
+            const bands = ['#8b4513', '#111111', '#e62e3d', '#d4af37'];
+            bands.forEach((col, i) => {
+              g.fillStyle = col;
+              g.fillRect(32 + i * 9, 10, 4, 20);
+            });
+          });
+
+          // 3. Electrolytic Capacitor
+          this.partSprites.cap = make(62, 74, (g) => {
+            g.strokeStyle = '#c4cbd4';
+            g.lineWidth = 2.6;
+            g.beginPath();
+            g.moveTo(24, 48);
+            g.lineTo(24, 68);
+            g.moveTo(38, 48);
+            g.lineTo(38, 68);
+            g.stroke();
+
+            const body = g.createLinearGradient(14, 10, 48, 10);
+            body.addColorStop(0, '#1e3554');
+            body.addColorStop(0.65, '#2b4f7a');
+            body.addColorStop(1, '#122033');
+            g.fillStyle = body;
+            g.fillRect(14, 14, 34, 36);
+
+            // Silver negative polarity stripe
+            g.fillStyle = 'rgba(220, 232, 245, 0.72)';
+            g.fillRect(38, 14, 6, 36);
+
+            // Aluminum top disc
+            g.fillStyle = '#cbd3de';
+            g.beginPath();
+            g.ellipse(31, 14, 17, 5, 0, 0, Math.PI * 2);
+            g.fill();
+          });
+
+          // 4. NE555 / DIP-8 IC Chip
+          this.partSprites.ic = make(78, 68, (g) => {
+            g.fillStyle = '#d0d5dd';
+            for (let i = 0; i < 4; i++) {
+              g.fillRect(22 + i * 10, 8, 4, 10);
+              g.fillRect(22 + i * 10, 50, 4, 10);
+            }
+            g.fillStyle = '#181a20';
+            g.strokeStyle = 'rgba(255,255,255,0.28)';
+            g.lineWidth = 1.4;
+            g.fillRect(14, 16, 50, 36);
+            g.strokeRect(14, 16, 50, 36);
+
+            // Notch & pin 1 mark
+            g.beginPath();
+            g.arc(14, 34, 4, -Math.PI / 2, Math.PI / 2);
+            g.fillStyle = '#090b0f';
+            g.fill();
+            g.fillStyle = 'rgba(255,230,128,0.68)';
+            g.font = 'bold 8px monospace';
+            g.fillText('NE555', 24, 37);
+          });
+
+          // 5. Copper Toroid Coil
+          this.partSprites.coil = make(76, 76, (g) => {
+            g.strokeStyle = '#6f4222';
+            g.lineWidth = 12;
+            g.beginPath();
+            g.arc(38, 38, 22, 0, Math.PI * 2);
+            g.stroke();
+
+            // Copper windings
+            for (let i = 0; i < 14; i++) {
+              const a = (i / 14) * Math.PI * 2;
+              g.strokeStyle = i % 2 === 0 ? '#e3904c' : '#b8682d';
+              g.lineWidth = 3.2;
+              g.beginPath();
+              g.moveTo(38 + Math.cos(a) * 14, 38 + Math.sin(a) * 14);
+              g.lineTo(38 + Math.cos(a + 0.2) * 30, 38 + Math.sin(a + 0.2) * 30);
+              g.stroke();
+            }
+          });
+
+          // 6. Glowing Yellow LED
+          this.partSprites.led = make(48, 72, (g) => {
+            g.strokeStyle = '#c4cbd4';
+            g.lineWidth = 2.4;
+            g.beginPath();
+            g.moveTo(19, 44);
+            g.lineTo(19, 66);
+            g.moveTo(29, 44);
+            g.lineTo(29, 61);
+            g.stroke();
+
+            const glow = g.createRadialGradient(24, 24, 2, 24, 24, 22);
+            glow.addColorStop(0, 'rgba(255, 242, 148, 0.85)');
+            glow.addColorStop(0.55, 'rgba(255, 208, 67, 0.25)');
+            glow.addColorStop(1, 'rgba(255, 208, 67, 0)');
+            g.fillStyle = glow;
+            g.beginPath();
+            g.arc(24, 24, 22, 0, Math.PI * 2);
+            g.fill();
+
+            g.fillStyle = '#ffe169';
+            g.beginPath();
+            g.arc(24, 24, 11, Math.PI, 0);
+            g.lineTo(35, 42);
+            g.lineTo(13, 42);
+            g.closePath();
+            g.fill();
+            g.fillRect(11, 40, 26, 4);
+          });
+        },
+
+        seedScene() {
+          const isMobile = this.w < 768;
+
+          // Twinkling Yellow Stars
+          const starCount = isMobile ? 120 : 210;
+          this.stars = [];
+          for (let i = 0; i < starCount; i++) {
+            this.stars.push({
+              x: Math.random(),
+              y: Math.random(),
+              r: Math.random() < 0.14 ? 1.8 + Math.random() * 1.3 : 0.65 + Math.random() * 1.05,
+              baseAlpha: 0.42 + Math.random() * 0.55,
+              twinkleSpeed: 0.7 + Math.random() * 2.2,
+              phase: Math.random() * Math.PI * 2,
+              depth: 0.12 + Math.random() * 0.48,
+              warmth: Math.random(),
+            });
+          }
+
+          // Layered Night Clouds
+          const cloudCount = isMobile ? 7 : 12;
+          this.clouds = [];
+          for (let i = 0; i < cloudCount; i++) {
+            this.clouds.push({
+              x: Math.random() * (this.w + 520) - 260,
+              yRatio: 0.12 + Math.random() * 0.78,
+              spriteIdx: i % this.cloudSprites.length,
+              scale: (isMobile ? 0.62 : 0.8) + Math.random() * 0.75,
+              speed: 7 + Math.random() * 14,
+              depth: 0.18 + (i % 3) * 0.16,
+              alpha: 0.42 + Math.random() * 0.36,
+            });
+          }
+
+          // Floating ESP32 & Electronic Components tucked into clouds
+          const types = ['esp32', 'resistor', 'cap', 'ic', 'coil', 'led', 'esp32', 'resistor'];
+          const partCount = isMobile ? 9 : 16;
+          this.parts = [];
+          for (let i = 0; i < partCount; i++) {
+            this.parts.push({
+              type: types[i % types.length],
+              x: Math.random() * this.w,
+              yRatio: 0.12 + Math.random() * 0.78,
+              scale: (isMobile ? 0.48 : 0.6) + Math.random() * 0.35,
+              speed: 8 + Math.random() * 15,
+              rot: (Math.random() - 0.5) * 0.75,
+              rotSpeed: (Math.random() - 0.5) * 0.12,
+              bobPhase: Math.random() * Math.PI * 2,
+              bobAmp: 6 + Math.random() * 11,
+              depth: 0.25 + (i % 3) * 0.18,
+              alpha: 0.36 + Math.random() * 0.28,
+            });
+          }
+        },
+
+        spawnMeteor(preSeed = false) {
+          const maxActive = this.w < 768 ? 5 : 8;
+          if (this.meteors.length >= maxActive) return;
+
+          const startX = preSeed ? Math.random() * this.w * 0.85 : (-120 + Math.random() * this.w * 0.92);
+          const startY = preSeed ? Math.random() * this.h * 0.55 : (-40 + Math.random() * this.h * 0.42);
+          const angle = (22 + Math.random() * 16) * (Math.PI / 180);
+          const speed = 520 + Math.random() * 440;
+          const life = 0.8 + Math.random() * 0.7;
+
+          this.meteors.push({
+            x: startX,
+            y: startY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            length: 130 + Math.random() * 155,
+            age: preSeed ? Math.random() * life * 0.45 : 0,
+            life,
+            width: 1.8 + Math.random() * 1.4,
+            sparks: [],
+          });
+        },
+
+        loop(now) {
+          this.rafId = requestAnimationFrame((t) => this.loop(t));
+          const dt = Math.min((now - this.lastTs) / 1000, 0.05);
+          this.lastTs = now;
+
+          const motionScale = state.reducedMotion ? 0.12 : 1;
+          const sliderBoost = 0.72 + (state.sliderValue / 100) * 1.05;
+          this.elapsed += dt * motionScale;
+
+          // Smooth accent color transition for subtle cloud rims
+          this.accentRgb.r += (this.targetAccentRgb.r - this.accentRgb.r) * 0.06;
+          this.accentRgb.g += (this.targetAccentRgb.g - this.accentRgb.g) * 0.06;
+          this.accentRgb.b += (this.targetAccentRgb.b - this.accentRgb.b) * 0.06;
+
+          const ctx = this.ctx;
+          ctx.clearRect(0, 0, this.w, this.h);
+
+          const scrollOffset = state.scrollProgress * 220;
+
+          // 1. Twinkling Yellow Stars
+          for (let i = 0; i < this.stars.length; i++) {
+            const s = this.stars[i];
+            const sx = s.x * this.w;
+            const sy = ((s.y * this.h - scrollOffset * s.depth) % this.h + this.h) % this.h;
+            const twinkle = 0.6 + Math.sin(this.elapsed * s.twinkleSpeed + s.phase) * 0.4;
+            const a = Math.min(1, s.baseAlpha * twinkle);
+            const gCol = Math.round(215 + s.warmth * 35);
+            const bCol = Math.round(112 + s.warmth * 64);
+
+            if (s.r > 1.7) {
+              ctx.fillStyle = `rgba(255, ${gCol}, ${bCol}, ${a * 0.24})`;
+              ctx.beginPath();
+              ctx.arc(sx, sy, s.r * 3.1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.fillStyle = `rgba(255, ${gCol}, ${bCol}, ${a})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 2. Glowing Cratered Moon
+          if (this.moonSprite) {
+            const moonSize = this.w < 768 ? 168 : 230;
+            const moonX = this.w * (this.w < 768 ? 0.78 : 0.84) - moonSize * 0.5;
+            const moonY = this.h * 0.14 - scrollOffset * 0.08 - moonSize * 0.42;
+            ctx.save();
+            ctx.globalAlpha = 0.94;
+            ctx.drawImage(this.moonSprite, moonX, moonY, moonSize, moonSize);
+            ctx.restore();
+          }
+
+          // 3. Brighter Shooting Stars Shower (Additive Blend, Zero shadowBlur)
+          if (!state.reducedMotion) {
+            this.meteorSpawnTimer -= dt;
+            if (this.meteorSpawnTimer <= 0) {
+              this.spawnMeteor(false);
+              if (Math.random() < 0.34) this.spawnMeteor(false); // Occasional twin streak
+              this.meteorSpawnTimer = 0.55 + Math.random() * 1.15;
+            }
+          }
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = this.meteors.length - 1; i >= 0; i--) {
+            const m = this.meteors[i];
+            m.age += dt * (state.reducedMotion ? 0.15 : 1);
+            m.x += m.vx * dt * (state.reducedMotion ? 0.15 : 1);
+            m.y += m.vy * dt * (state.reducedMotion ? 0.15 : 1);
+
+            const t = m.age / m.life;
+            if (t >= 1 || m.x > this.w + 260 || m.y > this.h + 260) {
+              this.meteors.splice(i, 1);
+              continue;
+            }
+
+            const fade = t < 0.15 ? t / 0.15 : (1 - t) / 0.85;
+            const mag = Math.hypot(m.vx, m.vy) || 1;
+            const ux = m.vx / mag;
+            const uy = m.vy / mag;
+            const tx = m.x - ux * m.length;
+            const ty = m.y - uy * m.length;
+
+            // Wide golden-yellow bloom tail
+            const bloom = ctx.createLinearGradient(m.x, m.y, tx, ty);
+            bloom.addColorStop(0, `rgba(255, 244, 178, ${fade * 0.72})`);
+            bloom.addColorStop(0.28, `rgba(255, 214, 96, ${fade * 0.36})`);
+            bloom.addColorStop(1, 'rgba(255, 208, 67, 0)');
+            ctx.strokeStyle = bloom;
+            ctx.lineWidth = m.width * 4.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(m.x, m.y);
+            ctx.lineTo(tx, ty);
+            ctx.stroke();
+
+            // Crisp hot-white inner core streak
+            const core = ctx.createLinearGradient(m.x, m.y, tx + ux * m.length * 0.25, ty + uy * m.length * 0.25);
+            core.addColorStop(0, `rgba(255, 255, 255, ${fade * 0.98})`);
+            core.addColorStop(0.35, `rgba(255, 242, 186, ${fade * 0.76})`);
+            core.addColorStop(1, 'rgba(255, 230, 128, 0)');
+            ctx.strokeStyle = core;
+            ctx.lineWidth = m.width;
+            ctx.beginPath();
+            ctx.moveTo(m.x, m.y);
+            ctx.lineTo(tx + ux * m.length * 0.25, ty + uy * m.length * 0.25);
+            ctx.stroke();
+
+            // Glowing head halo
+            const headR = m.width * 7.5;
+            const halo = ctx.createRadialGradient(m.x, m.y, 0.5, m.x, m.y, headR);
+            halo.addColorStop(0, `rgba(255, 255, 255, ${fade * 0.95})`);
+            halo.addColorStop(0.35, `rgba(255, 232, 130, ${fade * 0.45})`);
+            halo.addColorStop(1, 'rgba(255, 208, 67, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, headR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Subtle 4-point star diffraction flare at meteor head
+            const flareLen = headR * 1.15;
+            ctx.strokeStyle = `rgba(255, 250, 224, ${fade * 0.65})`;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(m.x - flareLen, m.y);
+            ctx.lineTo(m.x + flareLen, m.y);
+            ctx.moveTo(m.x, m.y - flareLen * 0.7);
+            ctx.lineTo(m.x, m.y + flareLen * 0.7);
+            ctx.stroke();
+
+            // Trailing spark flecks
+            if (Math.random() < 0.45 && m.sparks.length < 10) {
+              m.sparks.push({
+                x: m.x - ux * 6 + (Math.random() - 0.5) * 5,
+                y: m.y - uy * 6 + (Math.random() - 0.5) * 5,
+                life: 0.25 + Math.random() * 0.2,
+                age: 0,
+              });
+            }
+            for (let j = m.sparks.length - 1; j >= 0; j--) {
+              const sp = m.sparks[j];
+              sp.age += dt;
+              if (sp.age >= sp.life) {
+                m.sparks.splice(j, 1);
+                continue;
+              }
+              const sa = (1 - sp.age / sp.life) * fade * 0.85;
+              ctx.fillStyle = `rgba(255, 234, 152, ${sa})`;
+              ctx.beginPath();
+              ctx.arc(sp.x, sp.y, 1.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+
+          // 4. Layered Night Clouds
+          for (let i = 0; i < this.clouds.length; i++) {
+            const cl = this.clouds[i];
+            cl.x += cl.speed * dt * motionScale * sliderBoost;
+            const sprite = this.cloudSprites[cl.spriteIdx];
+            const cw = sprite.width * cl.scale;
+            const ch = sprite.height * cl.scale;
+            if (cl.x > this.w + 80) cl.x = -cw - 80;
+            const cy = ((cl.yRatio * this.h - scrollOffset * cl.depth) % (this.h + ch) + (this.h + ch)) % (this.h + ch) - ch * 0.5;
+            ctx.save();
+            ctx.globalAlpha = cl.alpha;
+            ctx.drawImage(sprite, cl.x, cy, cw, ch);
+            ctx.restore();
+          }
+
+          // Subtle chapter-tinted under-glow band along bottom clouds
+          const band = ctx.createLinearGradient(0, this.h * 0.72, 0, this.h);
+          band.addColorStop(0, 'rgba(0,0,0,0)');
+          band.addColorStop(1, `rgba(${Math.round(this.accentRgb.r)}, ${Math.round(this.accentRgb.g)}, ${Math.round(this.accentRgb.b)}, 0.08)`);
+          ctx.fillStyle = band;
+          ctx.fillRect(0, this.h * 0.72, this.w, this.h * 0.28);
+
+          // 5. Drifting ESP32 Boards & Electronic Parts tucked in the clouds
+          for (let i = 0; i < this.parts.length; i++) {
+            const p = this.parts[i];
+            const sprite = this.partSprites[p.type];
+            if (!sprite) continue;
+            p.x += p.speed * dt * motionScale * sliderBoost;
+            p.rot += p.rotSpeed * dt * motionScale;
+            const pw = sprite.width * p.scale;
+            const ph = sprite.height * p.scale;
+            if (p.x > this.w + pw) p.x = -pw;
+            const bob = Math.sin(this.elapsed * 1.1 + p.bobPhase) * p.bobAmp;
+            const py = ((p.yRatio * this.h - scrollOffset * p.depth) % this.h + this.h) % this.h + bob;
+
+            ctx.save();
+            ctx.globalAlpha = p.alpha * (0.86 + (state.sliderValue / 100) * 0.22);
+            ctx.translate(p.x, py);
+            ctx.rotate(p.rot);
+            ctx.drawImage(sprite, -pw * 0.5, -ph * 0.5, pw, ph);
+            ctx.restore();
+          }
+        },
+      };
+
+      /* =====================================================================
+       * THREE.JS PROCEDURAL 3D ESP32 MECHATRONICS CONTROLLER CORE
+       * ===================================================================== */
+      const Studio3D = {
+        scene: null,
+        camera: null,
+        renderer: null,
+        heroGroup: null,
+        chassisGroup: null,
+        pcbGroup: null,
+        siliconGroup: null,
+        shieldGroup: null,
+        coilRing: null,
+        rimRing: null,
+        statusLeds: [],
+        standoffs: [],
+        rimLightA: null,
+        rimLightB: null,
+        corePointLight: null,
+        dustPoints: null,
+        oledCanvas: null,
+        oledCtx: null,
+        oledTex: null,
+        oledTimer: 0,
+        clock: null,
+
+        target: {
+          posX: 1.9,
+          posY: 0,
+          rotX: 0.34,
+          rotY: -0.45,
+          camZ: 7.2,
+          explodeScroll: 0.06,
+          accentHex: 0x39ff14,
+          coilGlow: 0.45,
+          chapterLabel: 'P2 HOME',
+        },
+        current: {
+          posX: 1.9,
+          posY: 0,
+          camZ: 7.2,
+          explode: 0.06,
+          coilGlow: 0.45,
+          color: null,
+        },
+        pointer: { x: 0, y: 0, dragX: 0, dragY: 0, dragging: false, lastX: 0, lastY: 0 },
+
+        init() {
+          if (!window.THREE) {
+            console.warn('Three.js not loaded; skipping 3D core.');
+            return;
+          }
+          const canvas = document.getElementById('webgl-canvas');
+          if (!canvas) return;
+
+          this.clock = new THREE.Clock();
+          this.scene = new THREE.Scene();
+
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          this.camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
+          this.camera.position.set(0, 0.08, this.target.camZ);
+
+          this.renderer = new THREE.WebGLRenderer({
+            canvas,
+            alpha: true,
+            antialias: true,
+            powerPreference: 'high-performance',
+          });
+          this.renderer.setSize(w, h);
+          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          this.renderer.toneMappingExposure = 1.18;
+          this.renderer.outputEncoding = THREE.sRGBEncoding;
+
+          this.scene.environment = this.buildStudioEnvMap();
+          this.current.color = new THREE.Color(0x39ff14);
+
+          // Soft studio lighting rig
+          const hemi = new THREE.HemisphereLight(0xfff4d6, 0x0a0d16, 0.68);
+          this.scene.add(hemi);
+
+          const keyLight = new THREE.DirectionalLight(0xfff9ea, 1.45);
+          keyLight.position.set(4.5, 6, 6);
+          this.scene.add(keyLight);
+
+          const fillLight = new THREE.DirectionalLight(0x9fb8ff, 0.55);
+          fillLight.position.set(-5, -2.5, 3.5);
+          this.scene.add(fillLight);
+
+          this.rimLightA = new THREE.PointLight(0x39ff14, 3.6, 20);
+          this.rimLightA.position.set(-3.6, 2.5, 2.6);
+          this.scene.add(this.rimLightA);
+
+          this.rimLightB = new THREE.PointLight(0x39ff14, 2.4, 20);
+          this.rimLightB.position.set(4.0, -2.2, -1.6);
+          this.scene.add(this.rimLightB);
+
+          this.corePointLight = new THREE.PointLight(0x39ff14, 2.2, 8);
+          this.scene.add(this.corePointLight);
+
+          this.buildEsp32Core();
+          this.buildAmbientDust();
+          this.bindInteractions(canvas);
+          this.updateLayoutResponsive();
+
+          window.addEventListener('resize', () => this.onResize(), { passive: true });
+          this.animate();
+        },
+
+        buildStudioEnvMap() {
+          try {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+            const bg = ctx.createLinearGradient(0, 0, 0, 256);
+            bg.addColorStop(0, '#2a3040');
+            bg.addColorStop(0.5, '#090b10');
+            bg.addColorStop(1, '#181a24');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, 512, 256);
+            ctx.fillStyle = '#fff9e6';
+            ctx.fillRect(96, 16, 320, 22);
+            ctx.fillStyle = '#d4e2ff';
+            ctx.fillRect(28, 86, 48, 96);
+            ctx.fillStyle = '#ffe6a8';
+            ctx.fillRect(436, 76, 44, 110);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.mapping = THREE.EquirectangularReflectionMapping;
+            const pmrem = new THREE.PMREMGenerator(this.renderer);
+            const env = pmrem.fromEquirectangular(tex).texture;
+            tex.dispose();
+            pmrem.dispose();
+            return env;
+          } catch (_) {
+            return null;
+          }
+        },
+
+        buildPcbTexture() {
+          const c = document.createElement('canvas');
+          c.width = 512;
+          c.height = 768;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#0d151c';
+          ctx.fillRect(0, 0, 512, 768);
+
+          // Copper ground plane grid & fine traces
+          ctx.strokeStyle = 'rgba(208, 162, 68, 0.28)';
+          ctx.lineWidth = 3;
+          for (let i = 0; i < 16; i++) {
+            const y = 76 + i * 38;
+            ctx.beginPath();
+            ctx.moveTo(46, y);
+            ctx.lineTo(148, y);
+            ctx.lineTo(188, y + (i % 2 === 0 ? 14 : -14));
+            ctx.moveTo(466, y);
+            ctx.lineTo(364, y);
+            ctx.lineTo(324, y + (i % 2 === 0 ? -14 : 14));
+            ctx.stroke();
+          }
+
+          // Silkscreen border & text
+          ctx.strokeStyle = 'rgba(244, 245, 244, 0.42)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(24, 24, 464, 720);
+          ctx.fillStyle = 'rgba(255, 232, 148, 0.85)';
+          ctx.font = 'bold 28px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('P2 · MECHATRONICS', 256, 68);
+          ctx.fillStyle = 'rgba(244, 245, 244, 0.65)';
+          ctx.font = '20px monospace';
+          ctx.fillText('ESP32-WROOM-32 CORE', 256, 720);
+
+          // Gold solder pads along left/right edges
+          ctx.fillStyle = '#dfb547';
+          for (let i = 0; i < 15; i++) {
+            const y = 84 + i * 40;
+            ctx.beginPath();
+            ctx.arc(38, y, 8, 0, Math.PI * 2);
+            ctx.arc(474, y, 8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.encoding = THREE.sRGBEncoding;
+          return tex;
+        },
+
+        buildShieldTexture() {
+          const c = document.createElement('canvas');
+          c.width = 256;
+          c.height = 256;
+          const ctx = c.getContext('2d');
+          const g = ctx.createLinearGradient(0, 0, 256, 256);
+          g.addColorStop(0, '#cfd5de');
+          g.addColorStop(0.5, '#9ea7b4');
+          g.addColorStop(1, '#c5cbd4');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 256, 256);
+
+          ctx.strokeStyle = 'rgba(30, 34, 42, 0.25)';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(14, 14, 228, 228);
+
+          ctx.fillStyle = '#1e222a';
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 30px monospace';
+          ctx.fillText('ESP32', 128, 112);
+          ctx.font = '18px monospace';
+          ctx.fillText('WROOM-32', 128, 146);
+          ctx.fillStyle = '#3b4252';
+          ctx.font = '14px monospace';
+          ctx.fillText('P2 EDITION', 128, 180);
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.encoding = THREE.sRGBEncoding;
+          return tex;
+        },
+
+        initOledTexture() {
+          this.oledCanvas = document.createElement('canvas');
+          this.oledCanvas.width = 256;
+          this.oledCanvas.height = 128;
+          this.oledCtx = this.oledCanvas.getContext('2d');
+          this.oledTex = new THREE.CanvasTexture(this.oledCanvas);
+          this.oledTex.encoding = THREE.sRGBEncoding;
+          this.drawOledFrame(0);
+        },
+
+        drawOledFrame(t) {
+          if (!this.oledCtx || !this.oledTex) return;
+          const ctx = this.oledCtx;
+          ctx.fillStyle = '#05080d';
+          ctx.fillRect(0, 0, 256, 128);
+
+          const hex = `#${this.current.color.getHexString()}`;
+          ctx.strokeStyle = hex;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(6, 6, 244, 116);
+
+          ctx.fillStyle = hex;
+          ctx.font = 'bold 16px monospace';
+          ctx.fillText(this.target.chapterLabel || 'P2 HOME', 16, 28);
+          ctx.textAlign = 'right';
+          ctx.fillText(`${state.sliderValue}%`, 240, 28);
+          ctx.textAlign = 'left';
+
+          // Live telemetry waveform reacting to slider value
+          const freq = 0.04 + (state.sliderValue / 100) * 0.09;
+          const amp = 14 + (state.sliderValue / 100) * 20;
+          ctx.strokeStyle = hex;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          for (let x = 16; x <= 240; x += 4) {
+            const y = 76 + Math.sin(x * freq + t * 5.2) * amp * Math.sin(((x - 16) / 224) * Math.PI);
+            if (x === 16) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(255,255,255,0.6)';
+          ctx.font = '11px monospace';
+          ctx.fillText('MECH · ELEC · P2', 16, 110);
+
+          this.oledTex.needsUpdate = true;
+        },
+
+        buildEsp32Core() {
+          this.heroGroup = new THREE.Group();
+          this.scene.add(this.heroGroup);
+
+          const darkAlum = new THREE.MeshStandardMaterial({
+            color: 0x161922,
+            metalness: 0.86,
+            roughness: 0.34,
+          });
+          const brushedAlum = new THREE.MeshStandardMaterial({
+            color: 0xbec5d1,
+            metalness: 0.92,
+            roughness: 0.24,
+          });
+          const goldMat = new THREE.MeshStandardMaterial({
+            color: 0xe3b84b,
+            metalness: 0.95,
+            roughness: 0.22,
+          });
+          const copperMat = new THREE.MeshStandardMaterial({
+            color: 0xd98042,
+            metalness: 0.94,
+            roughness: 0.26,
+            emissive: 0x39ff14,
+            emissiveIntensity: 0.16,
+          });
+
+          // 1. Machined Anodized Chassis + Cooling Fins
+          this.chassisGroup = new THREE.Group();
+          const plate = new THREE.Mesh(new THREE.BoxGeometry(2.15, 3.05, 0.14), darkAlum);
+          this.chassisGroup.add(plate);
+          for (let i = -5; i <= 5; i++) {
+            const fin = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.06, 0.24), brushedAlum);
+            fin.position.set(0, i * 0.24, -0.14);
+            this.chassisGroup.add(fin);
+          }
+          this.heroGroup.add(this.chassisGroup);
+
+          // 2. Four Brass Standoffs
+          const standoffGeom = new THREE.CylinderGeometry(0.065, 0.065, 0.28, 6);
+          standoffGeom.rotateX(Math.PI / 2);
+          this.standoffs = [];
+          const corners = [
+            [-0.86, 1.3],
+            [0.86, 1.3],
+            [-0.86, -1.3],
+            [0.86, -1.3],
+          ];
+          corners.forEach(([x, y]) => {
+            const st = new THREE.Mesh(standoffGeom, goldMat);
+            st.position.set(x, y, 0.18);
+            this.heroGroup.add(st);
+            this.standoffs.push(st);
+          });
+
+          // 3. Matte Fiberglass PCB + Gold Pin Headers + Micro-USB + Status LEDs
+          this.pcbGroup = new THREE.Group();
+          const pcbMat = new THREE.MeshStandardMaterial({
+            map: this.buildPcbTexture(),
+            roughness: 0.48,
+            metalness: 0.18,
+          });
+          const pcb = new THREE.Mesh(new THREE.BoxGeometry(1.92, 2.86, 0.09), pcbMat);
+          this.pcbGroup.add(pcb);
+
+          // Header pins (left & right rails)
+          const pinGeom = new THREE.BoxGeometry(0.045, 0.045, 0.26);
+          for (let i = 0; i < 14; i++) {
+            const py = -1.04 + i * 0.16;
+            const pL = new THREE.Mesh(pinGeom, goldMat);
+            pL.position.set(-0.82, py, -0.1);
+            const pR = new THREE.Mesh(pinGeom, goldMat);
+            pR.position.set(0.82, py, -0.1);
+            this.pcbGroup.add(pL, pR);
+          }
+
+          // Micro-USB port at bottom edge
+          const usb = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.24, 0.18), brushedAlum);
+          usb.position.set(0, -1.38, 0.12);
+          this.pcbGroup.add(usb);
+
+          // SMD capacitors
+          const capGeom = new THREE.BoxGeometry(0.11, 0.07, 0.08);
+          for (let i = 0; i < 4; i++) {
+            const smd = new THREE.Mesh(capGeom, goldMat);
+            smd.position.set(-0.55 + i * 0.36, -0.92, 0.08);
+            this.pcbGroup.add(smd);
+          }
+
+          // Status LEDs
+          this.statusLeds = [];
+          [-0.45, 0.45].forEach((lx) => {
+            const ledMat = new THREE.MeshStandardMaterial({
+              color: 0xffffff,
+              emissive: 0x39ff14,
+              emissiveIntensity: 1.5,
+              roughness: 0.2,
+            });
+            const led = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.06), ledMat);
+            led.position.set(lx, -1.16, 0.08);
+            this.pcbGroup.add(led);
+            this.statusLeds.push(led);
+          });
+
+          // Live OLED display screen mounted on upper half
+          this.initOledTexture();
+          const oledFrame = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.72, 0.06), darkAlum);
+          oledFrame.position.set(0, 0.84, 0.08);
+          this.pcbGroup.add(oledFrame);
+          const oledScreen = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.24, 0.62),
+            new THREE.MeshBasicMaterial({ map: this.oledTex })
+          );
+          oledScreen.position.set(0, 0.84, 0.115);
+          this.pcbGroup.add(oledScreen);
+
+          this.heroGroup.add(this.pcbGroup);
+
+          // 4. Hidden Glowing Silicon Die (revealed when RF shield explodes forward)
+          this.siliconGroup = new THREE.Group();
+          const dieBase = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.86, 0.06), darkAlum);
+          const dieCore = new THREE.Mesh(
+            new THREE.BoxGeometry(0.42, 0.42, 0.08),
+            new THREE.MeshStandardMaterial({
+              color: 0xffffff,
+              metalness: 0.4,
+              roughness: 0.18,
+              emissive: 0x39ff14,
+              emissiveIntensity: 1.15,
+            })
+          );
+          dieCore.position.z = 0.02;
+          this.siliconGroup.add(dieBase, dieCore);
+          this.siliconGroup.userData.dieCore = dieCore;
+          this.siliconGroup.position.set(0, -0.18, 0.14);
+          this.heroGroup.add(this.siliconGroup);
+
+          // 5. Brushed Aluminum RF Shielding Can + Antenna
+          this.shieldGroup = new THREE.Group();
+          const shieldFrontMat = new THREE.MeshStandardMaterial({
+            map: this.buildShieldTexture(),
+            metalness: 0.9,
+            roughness: 0.28,
+          });
+          const shieldCan = new THREE.Mesh(new THREE.BoxGeometry(1.16, 1.06, 0.16), [
+            brushedAlum,
+            brushedAlum,
+            brushedAlum,
+            brushedAlum,
+            shieldFrontMat,
+            darkAlum,
+          ]);
+          this.shieldGroup.add(shieldCan);
+
+          // Ceramic antenna strip above RF can
+          const antStrip = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.12, 0.05), goldMat);
+          antStrip.position.set(0, 0.62, -0.02);
+          this.shieldGroup.add(antStrip);
+
+          this.shieldGroup.position.set(0, -0.18, 0.18);
+          this.heroGroup.add(this.shieldGroup);
+
+          // 6. Copper Induction Ring & Precision Orbital Accent Ring
+          this.coilRing = new THREE.Mesh(new THREE.TorusGeometry(1.88, 0.036, 16, 90), copperMat);
+          this.coilRing.rotation.x = Math.PI / 3.1;
+          this.heroGroup.add(this.coilRing);
+
+          const rimMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            metalness: 0.85,
+            roughness: 0.2,
+            emissive: 0x39ff14,
+            emissiveIntensity: 0.85,
+          });
+          this.rimRing = new THREE.Mesh(new THREE.TorusGeometry(2.14, 0.015, 12, 100), rimMat);
+          this.rimRing.rotation.y = Math.PI / 2.9;
+          this.heroGroup.add(this.rimRing);
+        },
+
+        buildAmbientDust() {
+          const count = 130;
+          const pos = new Float32Array(count * 3);
+          for (let i = 0; i < count; i++) {
+            pos[i * 3] = (Math.random() - 0.5) * 16;
+            pos[i * 3 + 1] = (Math.random() - 0.5) * 10;
+            pos[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1.5;
+          }
+          const geom = new THREE.BufferGeometry();
+          geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+          const mat = new THREE.PointsMaterial({
+            color: 0xffe680,
+            size: 0.034,
+            transparent: true,
+            opacity: 0.45,
+          });
+          this.dustPoints = new THREE.Points(geom, mat);
+          this.scene.add(this.dustPoints);
+        },
+
+        bindInteractions(canvas) {
+          window.addEventListener(
+            'pointermove',
+            (e) => {
+              this.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+              this.pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+              if (this.pointer.dragging) {
+                const dx = e.clientX - this.pointer.lastX;
+                const dy = e.clientY - this.pointer.lastY;
+                this.pointer.dragY += dx * 0.008;
+                this.pointer.dragX += dy * 0.006;
+                this.pointer.lastX = e.clientX;
+                this.pointer.lastY = e.clientY;
+              }
+            },
+            { passive: true }
+          );
+
+          canvas.addEventListener(
+            'pointerdown',
+            (e) => {
+              if (e.pointerType === 'mouse') {
+                this.pointer.dragging = true;
+                this.pointer.lastX = e.clientX;
+                this.pointer.lastY = e.clientY;
+              }
+            },
+            { passive: true }
+          );
+          window.addEventListener(
+            'pointerup',
+            () => {
+              this.pointer.dragging = false;
+            },
+            { passive: true }
+          );
+        },
+
+        updateLayoutResponsive() {
+          const isMobile = window.innerWidth < 1024;
+          if (state.activeChapter === 'chapter-home') {
+            this.target.posX = isMobile ? 0 : 1.95;
+            this.target.posY = isMobile ? -0.92 : 0;
+            this.target.camZ = isMobile ? 9.4 : 7.0;
+          } else if (state.activeChapter === 'chapter-mechanical') {
+            this.target.posX = isMobile ? 0 : -1.95;
+            this.target.posY = isMobile ? -0.98 : 0;
+            this.target.camZ = isMobile ? 9.1 : 6.6;
+          } else if (state.activeChapter === 'chapter-electrical') {
+            this.target.posX = isMobile ? 0 : 1.95;
+            this.target.posY = isMobile ? -0.98 : 0;
+            this.target.camZ = isMobile ? 9.1 : 6.5;
+          } else {
+            this.target.posX = 0;
+            this.target.posY = isMobile ? -0.1 : 0.08;
+            this.target.camZ = isMobile ? 8.8 : 6.8;
+          }
+        },
+
+        onResize() {
+          if (!this.renderer || !this.camera) return;
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          this.camera.aspect = w / h;
+          this.camera.updateProjectionMatrix();
+          this.renderer.setSize(w, h);
+          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          this.updateLayoutResponsive();
+        },
+
+        animate() {
+          requestAnimationFrame(() => this.animate());
+          if (!this.renderer || !this.heroGroup) return;
+
+          const dt = Math.min(this.clock.getDelta(), 0.05);
+          const t = this.clock.elapsedTime;
+          const sliderNorm = state.sliderValue / 100;
+          const totalExplode = Math.min(
+            1.25,
+            this.target.explodeScroll * 0.45 + sliderNorm * 0.85 + (state.explodeOverride ? 0.35 : 0)
+          );
+
+          const lerpRate = state.reducedMotion ? 0.14 : 0.065;
+          this.current.posX += (this.target.posX - this.current.posX) * lerpRate;
+          this.current.posY += (this.target.posY - this.current.posY) * lerpRate;
+          this.current.camZ += (this.target.camZ - this.current.camZ) * lerpRate;
+          this.current.explode += (totalExplode - this.current.explode) * lerpRate;
+          this.current.coilGlow += (this.target.coilGlow - this.current.coilGlow) * lerpRate;
+
+          const targetCol = new THREE.Color(this.target.accentHex);
+          this.current.color.lerp(targetCol, 0.07);
+
+          const floatY = state.reducedMotion ? 0 : Math.sin(t * 0.85) * 0.09;
+          this.heroGroup.position.set(this.current.posX, this.current.posY + floatY, 0);
+          this.camera.position.z = this.current.camZ;
+
+          const gentleSpin = state.reducedMotion ? 0 : Math.sin(t * 0.25) * 0.18;
+          const targetRotY = this.target.rotY + this.pointer.x * 0.2 + this.pointer.dragY + gentleSpin;
+          const targetRotX = this.target.rotX - this.pointer.y * 0.16 + this.pointer.dragX;
+          this.heroGroup.rotation.y += (targetRotY - this.heroGroup.rotation.y) * 0.06;
+          this.heroGroup.rotation.x += (targetRotX - this.heroGroup.rotation.x) * 0.06;
+
+          // Exploded layer separation along Z
+          const e = this.current.explode;
+          this.chassisGroup.position.z = -0.26 - e * 0.92;
+          this.pcbGroup.position.z = 0;
+          this.siliconGroup.position.z = 0.08 + e * 0.42;
+          this.shieldGroup.position.z = 0.16 + e * 1.12;
+          this.standoffs.forEach((st) => {
+            st.position.z = -0.14 - e * 0.46;
+            st.scale.y = 1 + e * 1.65;
+          });
+
+          // Emissive silicon die & status LEDs
+          if (this.siliconGroup.userData.dieCore) {
+            this.siliconGroup.userData.dieCore.material.emissive.copy(this.current.color);
+            this.siliconGroup.userData.dieCore.material.emissiveIntensity = 0.6 + e * 1.3 + Math.sin(t * 3.5) * 0.2;
+          }
+          this.statusLeds.forEach((led, idx) => {
+            led.material.emissive.copy(this.current.color);
+            led.material.emissiveIntensity = 0.8 + Math.max(0, Math.sin(t * (2.5 + sliderNorm * 6) + idx * 2.1)) * 1.5;
+          });
+
+          // Copper coil ring & orbital ring
+          this.coilRing.rotation.z += dt * (state.reducedMotion ? 0.05 : 0.22 + sliderNorm * 0.65);
+          this.coilRing.material.emissive.copy(this.current.color);
+          this.coilRing.material.emissiveIntensity = 0.15 + this.current.coilGlow * (0.35 + sliderNorm * 0.65);
+          this.coilRing.scale.setScalar(1 + e * 0.16);
+
+          this.rimRing.rotation.z -= dt * (state.reducedMotion ? 0.04 : 0.16 + sliderNorm * 0.4);
+          this.rimRing.material.emissive.copy(this.current.color);
+          this.rimRing.scale.setScalar(1 + e * 0.2);
+
+          // Accent lighting & dust
+          this.rimLightA.color.copy(this.current.color);
+          this.rimLightB.color.copy(this.current.color);
+          this.corePointLight.color.copy(this.current.color);
+          this.corePointLight.intensity = 1.6 + sliderNorm * 2.6;
+          if (this.dustPoints) {
+            this.dustPoints.rotation.y = state.reducedMotion ? 0 : t * 0.025;
+          }
+
+          // Update OLED waveform canvas ~18 FPS
+          this.oledTimer += dt;
+          if (this.oledTimer >= 0.055) {
+            this.oledTimer = 0;
+            this.drawOledFrame(t);
+          }
+
+          this.renderer.render(this.scene, this.camera);
+        },
+      };
+
+      /* =====================================================================
+       * DUAL-TRACK NATIVE HTML5 AUDIO MANAGER
+       * Automatically plays Video Project 3 during the intro, then crossfades
+       * to The End Of The World on loop. No sound on/off controls are exposed.
+       * Browsers may require the visitor's first interaction before audio starts.
+       * ===================================================================== */
+      const AudioManager = {
+        introEl: null,
+        mainEl: null,
+        mode: 'intro', // 'intro' | 'main'
+        blocked: false,
+        unlocked: false,
+        introVolume: 0.72,
+        mainVolume: 0.62,
+        missing: { intro: false, main: false },
+        timers: { intro: null, main: null },
+        initialized: false,
+
+        init() {
+          if (this.initialized) return;
+          this.initialized = true;
+          this.introEl = document.getElementById('audio-intro');
+          this.mainEl = document.getElementById('audio-main');
+
+          this.watchSourceErrors(this.introEl, 'intro');
+          this.watchSourceErrors(this.mainEl, 'main');
+
+          // If autoplay is blocked, the first normal page interaction unlocks it.
+          // Retry on the visitor's first interaction. Browsers commonly block
+          // unmuted autoplay until a click/tap/key gesture; don't depend on the
+          // rejected play() promise setting `blocked` before this gesture.
+          let firstGestureHandled = false;
+          const unlockHandler = () => {
+            if (firstGestureHandled) return;
+            firstGestureHandled = true;
+            if (!this.unlocked && !this.missing[this.mode]) {
+              this.syncIntroTimeIfNeeded();
+              this.playTrack(this.mode, false, 0.35);
+            }
+          };
+          window.addEventListener('pointerdown', unlockHandler, { passive: true, once: true });
+          window.addEventListener('keydown', unlockHandler, { passive: true, once: true });
+          window.addEventListener('touchstart', unlockHandler, { passive: true, once: true });
+
+        },
+
+        watchSourceErrors(el, key) {
+          if (!el) {
+            this.missing[key] = true;
+            return;
+          }
+          const sources = el.querySelectorAll('source');
+          const lastSource = sources[sources.length - 1];
+          if (lastSource) {
+            lastSource.addEventListener('error', () => {
+              this.missing[key] = true;
+            });
+          }
+        },
+
+        syncIntroTimeIfNeeded() {
+          if (this.mode !== 'intro' || !this.introEl || !state.introTimeline) return;
+          if (!this.introEl.paused) return;
+          const dur = Number(this.introEl.duration);
+          if (!Number.isFinite(dur) || dur <= 1) return;
+          const approx = Math.min(state.introTimeline.time() * 1.125, Math.max(0, dur - 0.5));
+          if (approx > 0.25) {
+            try { this.introEl.currentTime = approx; } catch (_) {}
+          }
+        },
+
+        clearFade(key) {
+          if (this.timers[key]) {
+            clearInterval(this.timers[key]);
+            this.timers[key] = null;
+          }
+        },
+
+        fade(key, el, targetVol, durationSec, onDone) {
+          if (!el) return;
+          this.clearFade(key);
+          const safeTarget = Math.max(0, Math.min(1, targetVol));
+          if (!durationSec || durationSec <= 0.02) {
+            try { el.volume = safeTarget; } catch (_) {}
+            if (onDone) onDone();
+            return;
+          }
+
+          const startVol = Number.isFinite(el.volume) ? el.volume : 0;
+          const startTime = Date.now();
+          const durationMs = durationSec * 1000;
+
+          this.timers[key] = setInterval(() => {
+            const elapsed = Date.now() - startTime;
+            const progress = Math.min(1, elapsed / durationMs);
+            const eased = startVol + (safeTarget - startVol) * progress;
+            try { el.volume = Math.max(0, Math.min(1, eased)); } catch (_) {}
+            if (progress >= 1) {
+              this.clearFade(key);
+              if (onDone) onDone();
+            }
+          }, 25);
+        },
+
+        playTrack(key, restart = false, fadeSec = 0.55) {
+          const audio = key === 'intro' ? this.introEl : this.mainEl;
+          const otherKey = key === 'intro' ? 'main' : 'intro';
+          const other = otherKey === 'intro' ? this.introEl : this.mainEl;
+          const targetVol = key === 'intro' ? this.introVolume : this.mainVolume;
+
+          this.mode = key;
+
+          if (other && !other.paused) {
+            this.fade(otherKey, other, 0, Math.min(fadeSec, 0.6), () => {
+              other.pause();
+              if (otherKey === 'intro') {
+                try { other.currentTime = 0; } catch (_) {}
+              }
+            });
+          }
+
+          if (!audio || this.missing[key]) return;
+
+          if (restart) {
+            try { audio.currentTime = 0; } catch (_) {}
+          }
+
+          if (audio.paused) {
+            try { audio.volume = fadeSec > 0 ? 0 : targetVol; } catch (_) {}
+            let playPromise;
+            try {
+              playPromise = audio.play();
+            } catch (_) {
+              this.blocked = true;
+              return;
+            }
+            if (playPromise && typeof playPromise.then === 'function') {
+              playPromise
+                .then(() => {
+                  this.blocked = false;
+                  this.unlocked = true;
+                  this.fade(key, audio, targetVol, fadeSec);
+                })
+                .catch((err) => {
+                  if (err && err.name === 'NotAllowedError') {
+                    this.blocked = true;
+                  } else if (err && err.name === 'NotSupportedError') {
+                    this.missing[key] = true;
+                  }
+                });
+            } else {
+              this.unlocked = true;
+              this.fade(key, audio, targetVol, fadeSec);
+            }
+          } else {
+            this.fade(key, audio, targetVol, Math.min(fadeSec, 0.35));
+          }
+        },
+
+        startIntro(restart = false) {
+          this.init();
+          if (restart) {
+            this.playTrack('intro', true, 0.25);
+          } else if (this.mode !== 'intro' || !this.introEl || this.introEl.paused) {
+            this.playTrack('intro', false, 0.35);
+          }
+        },
+
+        crossfadeToMain(fadeSec = 0.85) {
+          this.init();
+          if (this.mode === 'main' && (this.blocked || this.missing.main || (this.mainEl && !this.mainEl.paused))) {
+            return;
+          }
+          this.playTrack('main', false, fadeSec);
+        },
+
+      };
+
+      /* =====================================================================
+       * INTRO ANIMATION TIMELINE (7.875s = 7s * 1.125 — UNCHANGED)
+       * ===================================================================== */
+      function prepareSvgStrokeDraw(svgRoot) {
+        if (!svgRoot) return [];
+        const nodes = svgRoot.querySelectorAll('.logo-draw, path, polygon, polyline, circle, rect, line');
+        const prepared = [];
+        nodes.forEach((el) => {
+          try {
+            if (typeof el.getTotalLength === 'function') {
+              const len = Math.max(120, Math.ceil(el.getTotalLength()));
+              el.style.strokeDasharray = `${len}`;
+              el.style.strokeDashoffset = `${len}`;
+              prepared.push({ el, len });
+            }
+          } catch (_) {}
+        });
+        return prepared;
+      }
+
+      function playIntroAnimation() {
+        const overlay = document.getElementById('intro-overlay');
+        if (!overlay || !window.gsap) {
+          finishIntro();
+          return;
+        }
+
+        if (state.lenis) state.lenis.stop();
+        overlay.style.display = 'flex';
+        overlay.style.opacity = '1';
+
+        if (state.introTimeline) {
+          state.introTimeline.kill();
+        }
+
+        AudioManager.startIntro(false);
+
+        gsap.set('#intro-guides', { opacity: 0, scale: 0.94 });
+        gsap.set('#intro-logo-stage', { opacity: 1, scale: 1, x: 0, y: 0 });
+        gsap.set('#intro-logo-glow', { opacity: 0, scale: 0.7 });
+        gsap.set('#intro-laptop-stage', { opacity: 0 });
+        gsap.set('#intro-laptop-camera', { scale: 0.85, y: 30, transformOrigin: '50% 42%' });
+        gsap.set('#intro-browser-stage', { opacity: 0 });
+        gsap.set('#intro-browser-camera', { scale: 1.55, x: -40, transformOrigin: '48% 22%' });
+        gsap.set('#intro-tagline-stage', { opacity: 0 });
+        gsap.set('#intro-tag-1', { opacity: 0, scale: 0.72, y: 24 });
+        gsap.set('#intro-tag-2', { opacity: 0, scale: 0.72, y: 24 });
+        gsap.set('#intro-accent-wipe', { clipPath: 'circle(0% at 50% 50%)', opacity: 1 });
+        gsap.set('#intro-progress-bar', { width: '0%' });
+
+        if (state.reducedMotion) {
+          state.introTimeline = gsap.timeline({ onComplete: finishIntro });
+          state.introTimeline
+            .to('#intro-guides', { opacity: 0.5, duration: 0.2 })
+            .to('#intro-logo-glow', { opacity: 0.45, duration: 0.25 }, 0)
+            .to('#intro-tagline-stage', { opacity: 1, duration: 0.25 }, 0.3)
+            .to('#intro-tag-2', { opacity: 1, scale: 1, y: 0, duration: 0.25 }, 0.3)
+            .to('#intro-overlay', { opacity: 0, duration: 0.45 }, 0.9);
+          return;
+        }
+
+        const userSvg = document.getElementById('user-logo-svg');
+        const drawTargets = prepareSvgStrokeDraw(userSvg);
+        const accentFills = overlay.querySelectorAll('.logo-fill-accent');
+        const whiteFills = overlay.querySelectorAll('.logo-fill-white');
+        accentFills.forEach((el) => gsap.set(el, { fillOpacity: 0 }));
+        whiteFills.forEach((el) => gsap.set(el, { fillOpacity: 0 }));
+
+        const tl = gsap.timeline({
+          defaults: { ease: 'expo.out' },
+          onComplete: finishIntro,
+        });
+        state.introTimeline = tl;
+
+        tl.to('#intro-progress-bar', { width: '100%', duration: 7.0, ease: 'none' }, 0);
+        tl.to('#intro-guides', { opacity: 1, scale: 1, duration: 1.0, ease: 'power3.out' }, 0);
+        if (drawTargets.length > 0) {
+          tl.to(
+            drawTargets.map((d) => d.el),
+            { strokeDashoffset: 0, duration: 1.75, stagger: 0.08, ease: 'power2.inOut' },
+            0.18
+          );
+        }
+
+        tl.to('#intro-logo-glow', { opacity: 0.65, scale: 1.15, duration: 0.45, ease: 'power4.out' }, 2.0);
+        if (accentFills.length) tl.to(accentFills, { fillOpacity: 0.96, duration: 0.38, ease: 'power3.out' }, 2.0);
+        if (whiteFills.length) tl.to(whiteFills, { fillOpacity: 1, duration: 0.28, ease: 'power3.out' }, 2.18);
+        tl.to('#intro-logo-stage', { scale: 1.14, duration: 0.24, ease: 'back.out(2)' }, 2.02);
+        tl.to('#intro-logo-stage', { scale: 0.36, y: 12, duration: 0.62, ease: 'expo.in' }, 2.48);
+
+        tl.set('#intro-logo-stage', { opacity: 0 }, 3.05);
+        tl.set('#intro-laptop-stage', { opacity: 1 }, 3.02);
+        tl.to('#intro-laptop-camera', { scale: 1.0, y: 0, duration: 0.35, ease: 'expo.out' }, 3.02);
+        tl.to('#intro-laptop-camera', { scale: 2.35, y: 55, duration: 0.48, ease: 'expo.in' }, 3.35);
+
+        tl.set('#intro-laptop-stage', { opacity: 0 }, 3.82);
+        tl.set('#intro-browser-stage', { opacity: 1 }, 3.82);
+        tl.to('#intro-browser-camera', { scale: 1.06, x: 0, duration: 0.32, ease: 'expo.out' }, 3.82);
+        tl.to('#intro-browser-camera', { scale: 1.9, x: 80, y: 60, duration: 0.36, ease: 'power4.in' }, 4.14);
+
+        tl.set('#intro-browser-stage', { opacity: 0 }, 4.5);
+        tl.set('#intro-guides', { opacity: 0.16 }, 4.5);
+        tl.set('#intro-tagline-stage', { opacity: 1 }, 4.5);
+        tl.fromTo(
+          '#intro-tag-1',
+          { opacity: 0, scale: 1.35, y: 18 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.24, ease: 'back.out(1.7)' },
+          4.5
+        );
+        tl.to('#intro-tag-1', { opacity: 0, scale: 0.85, y: -16, duration: 0.16, ease: 'power3.in' }, 5.12);
+
+        tl.fromTo(
+          '#intro-tag-2',
+          { opacity: 0, scale: 1.35, y: 18 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.24, ease: 'back.out(1.7)' },
+          5.26
+        );
+
+        tl.to('#intro-accent-wipe', { clipPath: 'circle(155% at 50% 50%)', duration: 0.52, ease: 'expo.inOut' }, 6.0);
+        tl.to('#intro-overlay', { opacity: 0, duration: 0.48, ease: 'power2.out' }, 6.52);
+
+        // Stretch exact duration by 0.125x longer (7.0s -> 7.875s)
+        tl.timeScale(1 / 1.125);
+      }
+
+      function finishIntro() {
+        const overlay = document.getElementById('intro-overlay');
+        if (overlay) overlay.style.display = 'none';
+        AudioManager.crossfadeToMain(0.5);
+        if (state.lenis) state.lenis.start();
+        if (!state.heroRevealedOnce) {
+          state.heroRevealedOnce = true;
+          EditorialMotion.revealSection('#chapter-home');
+        }
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      }
+
+      /* =====================================================================
+       * LENIS SMOOTH SCROLL + GSAP SCROLLTRIGGER CIRCULAR WIPES
+       * ===================================================================== */
+      function initScrollChoreography() {
+        if (!window.gsap || !window.ScrollTrigger) return;
+        gsap.registerPlugin(ScrollTrigger);
+
+        if (window.Lenis && !state.reducedMotion) {
+          state.lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
+          state.lenis.on('scroll', ScrollTrigger.update);
+          gsap.ticker.add((time) => {
+            if (state.lenis) state.lenis.raf(time * 1000);
+          });
+          gsap.ticker.lagSmoothing(0);
+        }
+
+        // Global normalized scroll progress for clouds & starfield parallax
+        ScrollTrigger.create({
+          trigger: document.body,
+          start: 'top top',
+          end: 'bottom bottom',
+          onUpdate: (self) => {
+            state.scrollProgress = self.progress;
+          },
+        });
+
+        // Anchor navigation buttons
+        document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const sel = btn.getAttribute('data-scroll-target');
+            const el = document.querySelector(sel);
+            if (!el) return;
+            toggleMobileMenu(false);
+            if (state.lenis) state.lenis.scrollTo(el, { duration: 1.05 });
+            else el.scrollIntoView({ behavior: 'smooth' });
+          });
+        });
+
+        // GPU-composited circular background wipes
+        gsap.to('#bg-mechanical', {
+          clipPath: 'circle(155% at 24% 52%)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#chapter-mechanical',
+            start: 'top 92%',
+            end: 'top 12%',
+            scrub: 0.45,
+          },
+        });
+
+        gsap.to('#bg-electrical', {
+          clipPath: 'circle(155% at 74% 50%)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#chapter-electrical',
+            start: 'top 92%',
+            end: 'top 12%',
+            scrub: 0.45,
+          },
+        });
+
+        gsap.to('#bg-credits', {
+          clipPath: 'circle(155% at 50% 50%)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#chapter-credits',
+            start: 'top 90%',
+            end: 'top 15%',
+            scrub: 0.45,
+          },
+        });
+
+        function setChapterVisuals(chapterId, accentHex, cssHex, rotX, rotY, explodeBase, coilGlow, label, opacity = 1) {
+          state.activeChapter = chapterId;
+          Studio3D.target.accentHex = accentHex;
+          Studio3D.target.rotX = rotX;
+          Studio3D.target.rotY = rotY;
+          Studio3D.target.explodeScroll = explodeBase;
+          Studio3D.target.coilGlow = coilGlow;
+          Studio3D.target.chapterLabel = label;
+          Studio3D.updateLayoutResponsive();
+          AtmosphereCanvas.setAccent(cssHex);
+          document.documentElement.style.setProperty('--active-accent', cssHex);
+
+          const wc = document.getElementById('webgl-container');
+          if (wc) wc.style.opacity = String(opacity);
+
+          const homeBg = document.getElementById('bg-home');
+          if (homeBg) homeBg.style.opacity = chapterId === 'chapter-home' ? '1' : '0.2';
+
+          document.querySelectorAll('.nav-pill').forEach((p) => {
+            const target = p.getAttribute('data-nav');
+            if (target === chapterId) {
+              p.style.backgroundColor = cssHex;
+              p.style.color = cssHex === '#FF2A3A' ? '#FFFFFF' : '#000000';
+            } else {
+              p.style.backgroundColor = 'transparent';
+              p.style.color = 'rgba(255,255,255,0.72)';
+            }
+          });
+        }
+
+        ScrollTrigger.create({
+          trigger: '#chapter-home',
+          start: 'top 60%',
+          end: 'bottom 45%',
+          onEnter: () => setChapterVisuals('chapter-home', 0x39ff14, '#39FF14', 0.34, -0.45, 0.06, 0.45, 'P2 HOME', 1),
+          onEnterBack: () => setChapterVisuals('chapter-home', 0x39ff14, '#39FF14', 0.34, -0.45, 0.06, 0.45, 'P2 HOME', 1),
+        });
+
+        ScrollTrigger.create({
+          trigger: '#chapter-mechanical',
+          start: 'top 60%',
+          end: 'bottom 45%',
+          onEnter: () => {
+            setChapterVisuals('chapter-mechanical', 0xff2a3a, '#FF2A3A', 0.2, 0.65, 0.62, 0.35, 'MECH G1-G25', 1);
+            EditorialMotion.revealSection('#chapter-mechanical');
+          },
+          onEnterBack: () => setChapterVisuals('chapter-mechanical', 0xff2a3a, '#FF2A3A', 0.2, 0.65, 0.62, 0.35, 'MECH G1-G25', 1),
+        });
+
+        ScrollTrigger.create({
+          trigger: '#mechanical-list',
+          start: 'top 62%',
+          end: 'bottom 35%',
+          onEnter: () => setChapterVisuals('chapter-mechanical', 0xff2a3a, '#FF2A3A', 0.3, 0.95, 0.45, 0.25, 'MECH ROSTER', 0.38),
+          onEnterBack: () => setChapterVisuals('chapter-mechanical', 0xff2a3a, '#FF2A3A', 0.3, 0.95, 0.45, 0.25, 'MECH ROSTER', 0.38),
+        });
+
+        ScrollTrigger.create({
+          trigger: '#chapter-electrical',
+          start: 'top 60%',
+          end: 'bottom 45%',
+          onEnter: () => {
+            setChapterVisuals('chapter-electrical', 0xffd043, '#FFD043', -0.22, -0.78, 0.48, 1.25, 'ELEC T1-T24', 1);
+            EditorialMotion.revealSection('#chapter-electrical');
+          },
+          onEnterBack: () => setChapterVisuals('chapter-electrical', 0xffd043, '#FFD043', -0.22, -0.78, 0.48, 1.25, 'ELEC T1-T24', 1),
+        });
+
+        ScrollTrigger.create({
+          trigger: '#electrical-list',
+          start: 'top 62%',
+          end: 'bottom 35%',
+          onEnter: () => setChapterVisuals('chapter-electrical', 0xffd043, '#FFD043', -0.14, -1.05, 0.35, 1.0, 'ELEC ROSTER', 0.38),
+          onEnterBack: () => setChapterVisuals('chapter-electrical', 0xffd043, '#FFD043', -0.14, -1.05, 0.35, 1.0, 'ELEC ROSTER', 0.38),
+        });
+
+        ScrollTrigger.create({
+          trigger: '#chapter-credits',
+          start: 'top 60%',
+          end: 'bottom 20%',
+          onEnter: () => {
+            setChapterVisuals('chapter-credits', 0xffe680, '#FFE680', 0.22, 0.12, 0.08, 0.72, 'NITIN S :)', 0.92);
+            EditorialMotion.revealSection('#chapter-credits');
+          },
+          onEnterBack: () => setChapterVisuals('chapter-credits', 0xffe680, '#FFE680', 0.22, 0.12, 0.08, 0.72, 'NITIN S :)', 0.92),
+        });
+      }
+
+      /* =====================================================================
+       * HARDCODED TEAM ROSTER RENDERING (Verbatim Data)
+       * ===================================================================== */
+      function formatMembersText(members) {
+        if (Array.isArray(members)) {
+          return members.filter((m) => String(m ?? '').trim() !== '').join('\n');
+        }
+        return String(members ?? '').trim();
+      }
+
+      function renderDivision(group) {
+        const isMech = group === 'mech';
+        const teams = isMech ? MECHANICAL_TEAMS : ELECTRICAL_TEAMS;
+        const searchVal = (isMech ? state.mechSearch : state.elecSearch).trim().toLowerCase();
+        const accentTextClass = isMech ? 'text-[#FF2A3A]' : 'text-[#FFD043]';
+
+        const statEl = document.getElementById(isMech ? 'stat-mech-count' : 'stat-elec-count');
+        if (statEl) statEl.textContent = String(teams.length).padStart(2, '0');
+
+        const badgeEl = document.getElementById(isMech ? 'mech-source-badge' : 'elec-source-badge');
+        if (badgeEl) {
+          const colsLabel = isMech ? 'Team Number · Team Members · Remarks' : 'Team Number · Team Members';
+          badgeEl.textContent = `${teams.length} teams · ${colsLabel}`;
+        }
+
+        const host = document.getElementById(`roster-${group}-container`);
+        if (!host) return;
+
+        const cols = isMech
+          ? ['Team Number', 'Team Members', 'Remarks']
+          : ['Team Number', 'Team Members'];
+
+        const filtered = searchVal
+          ? teams.filter((t) => {
+              const haystack = [
+                String(t.teamNumber ?? ''),
+                formatMembersText(t.members),
+                isMech ? String(t.remarks ?? '') : '',
+              ].join(' ').toLowerCase();
+              return haystack.includes(searchVal);
+            })
+          : teams;
+
+        if (!filtered.length) {
+          host.innerHTML = `
+            <div class="py-12 text-center rounded-2xl border border-dashed border-white/15 text-white/55 text-sm">
+              No matches for "<span class="text-white">${escapeHtml(searchVal)}</span>".
+            </div>`;
+          return;
+        }
+
+        host.innerHTML = `
+          <div class="w-full overflow-x-auto rounded-2xl border border-white/12 bg-black/55">
+            <table class="w-full text-left border-collapse ${isMech ? 'min-w-[540px]' : ''}">
+              <thead>
+                <tr class="border-b border-white/12 bg-white/5">
+                  ${cols.map((c) => `<th class="px-5 py-3.5 font-mono text-[10px] uppercase tracking-[0.18em] ${accentTextClass}">${escapeHtml(c)}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/8 text-sm">
+                ${filtered.map((t) => {
+                  const numText = escapeHtml(String(t.teamNumber ?? '').trim() || '—');
+                  const memText = escapeHtml(formatMembersText(t.members) || '—');
+                  if (!isMech) {
+                    return `
+                      <tr class="roster-row hover:bg-white/[0.04] transition">
+                        <td class="px-5 py-3.5 font-mono text-sm text-white/95 whitespace-nowrap align-top">${numText}</td>
+                        <td class="px-5 py-3.5 text-sm text-white/90 whitespace-pre-wrap align-top">${memText}</td>
+                      </tr>`;
+                  }
+                  const rawRemark = String(t.remarks ?? '').trim();
+                  let remarkHtml = escapeHtml(rawRemark || '—');
+                  if (rawRemark) {
+                    const yes = /\b(yes|done|presented|completed|ok|✓)\b/i.test(rawRemark) && !/\b(not|no|pending|yet)\b/i.test(rawRemark);
+                    const no = /\b(not|no|pending|absent|missed)\b/i.test(rawRemark);
+                    if (yes) {
+                      remarkHtml = `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-mono border border-[#39FF14]/45 bg-[#39FF14]/12 text-[#7dff63]">${escapeHtml(rawRemark)}</span>`;
+                    } else if (no) {
+                      remarkHtml = `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-mono border border-[#FF2A3A]/50 bg-[#FF2A3A]/15 text-[#ff8690]">${escapeHtml(rawRemark)}</span>`;
+                    }
+                  }
+                  return `
+                    <tr class="roster-row hover:bg-white/[0.04] transition">
+                      <td class="px-5 py-3.5 font-mono text-sm text-white/95 whitespace-nowrap align-top">${numText}</td>
+                      <td class="px-5 py-3.5 text-sm text-white/90 whitespace-pre-wrap align-top">${memText}</td>
+                      <td class="px-5 py-3.5 text-sm text-white/90 whitespace-pre-wrap align-top">${remarkHtml}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      }
+
+      function setTeamListOpen(group, open, shouldScroll = true) {
+        const isMech = group === 'mech';
+        const panel = document.getElementById(isMech ? 'mechanical-list' : 'electrical-list');
+        const btn = document.getElementById(isMech ? 'btn-toggle-mech-list' : 'btn-toggle-elec-list');
+        if (!panel || !btn) return;
+
+        if (isMech) state.mechListOpen = open;
+        else state.elecListOpen = open;
+
+        const labelBase = isMech ? 'Mechanical Teams' : 'Electrical Teams';
+
+        if (open) {
+          panel.classList.add('is-open');
+          btn.textContent = `Hide ${labelBase} ↑`;
+          if (window.gsap && !state.reducedMotion) {
+            gsap.fromTo(
+              panel,
+              { opacity: 0, y: 24 },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.5,
+                ease: 'power3.out',
+                onComplete: () => { if (window.ScrollTrigger) ScrollTrigger.refresh(); },
+              }
+            );
+            const rows = panel.querySelectorAll('.roster-row');
+            if (rows.length) {
+              gsap.fromTo(
+                rows,
+                { opacity: 0, y: 10 },
+                { opacity: 1, y: 0, duration: 0.35, stagger: 0.015, ease: 'power2.out', clearProps: 'transform' }
+              );
+            }
+          } else {
+            panel.style.opacity = '1';
+            if (window.ScrollTrigger) ScrollTrigger.refresh();
+          }
+
+          if (shouldScroll) {
+            setTimeout(() => {
+              if (state.lenis) state.lenis.scrollTo(panel, { duration: 0.85, offset: -64 });
+              else panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 50);
+          }
+        } else {
+          btn.textContent = `Show ${labelBase} ↓`;
+          if (window.gsap && !state.reducedMotion) {
+            gsap.to(panel, {
+              opacity: 0,
+              y: 12,
+              duration: 0.28,
+              ease: 'power2.in',
+              onComplete: () => {
+                panel.classList.remove('is-open');
+                if (window.ScrollTrigger) ScrollTrigger.refresh();
+              },
+            });
+          } else {
+            panel.style.opacity = '0';
+            panel.classList.remove('is-open');
+            if (window.ScrollTrigger) ScrollTrigger.refresh();
+          }
+        }
+      }
+
+      /* =====================================================================
+       * MOBILE MENU, EVENTS & PRELOADER BOOTSTRAP
+       * ===================================================================== */
+      function toggleMobileMenu(forceState) {
+        const drawer = document.getElementById('mobile-nav-drawer');
+        const btn = document.getElementById('btn-mobile-menu');
+        const sym = document.getElementById('mobile-menu-symbol');
+        if (!drawer || !btn || !sym) return;
+
+        state.mobileMenuOpen = typeof forceState === 'boolean' ? forceState : !state.mobileMenuOpen;
+        drawer.classList.toggle('is-open', state.mobileMenuOpen);
+        btn.setAttribute('aria-expanded', String(state.mobileMenuOpen));
+        sym.textContent = state.mobileMenuOpen ? '−' : '+';
+      }
+
+      function wireEvents() {
+        document.getElementById('btn-mobile-menu')?.addEventListener('click', () => toggleMobileMenu());
+
+        document.getElementById('btn-skip-intro')?.addEventListener('click', () => {
+          if (state.introTimeline) state.introTimeline.kill();
+          finishIntro();
+        });
+
+        const triggerReplay = () => {
+          toggleMobileMenu(false);
+          if (state.lenis) state.lenis.scrollTo(0, { immediate: true });
+          else window.scrollTo(0, 0);
+          AudioManager.startIntro(true);
+          playIntroAnimation();
+        };
+        document.getElementById('btn-replay-intro')?.addEventListener('click', triggerReplay);
+        document.getElementById('btn-credits-replay')?.addEventListener('click', triggerReplay);
+
+        const slider = document.getElementById('actuator-slider');
+        const readout = document.getElementById('slider-readout');
+        slider?.addEventListener('input', (e) => {
+          state.sliderValue = Number(e.target.value);
+          if (readout) readout.textContent = `${state.sliderValue}%`;
+        });
+
+        const expBtn = document.getElementById('btn-explode-toggle');
+        expBtn?.addEventListener('click', () => {
+          state.explodeOverride = !state.explodeOverride;
+          expBtn.textContent = state.explodeOverride ? 'Assemble' : 'Expand';
+          const nextSlider = state.explodeOverride ? Math.max(state.sliderValue, 82) : Math.min(state.sliderValue, 25);
+          state.sliderValue = nextSlider;
+          if (slider) slider.value = String(nextSlider);
+          if (readout) readout.textContent = `${nextSlider}%`;
+        });
+
+        document.getElementById('btn-toggle-mech-list')?.addEventListener('click', () => {
+          setTeamListOpen('mech', !state.mechListOpen, true);
+        });
+        document.getElementById('btn-close-mech-list')?.addEventListener('click', () => {
+          setTeamListOpen('mech', false, false);
+        });
+
+        document.getElementById('btn-toggle-elec-list')?.addEventListener('click', () => {
+          setTeamListOpen('elec', !state.elecListOpen, true);
+        });
+        document.getElementById('btn-close-elec-list')?.addEventListener('click', () => {
+          setTeamListOpen('elec', false, false);
+        });
+
+        document.getElementById('search-mech')?.addEventListener('input', (e) => {
+          state.mechSearch = e.target.value;
+          renderDivision('mech');
+        });
+        document.getElementById('search-elec')?.addEventListener('input', (e) => {
+          state.elecSearch = e.target.value;
+          renderDivision('elec');
+        });
+      }
+
+      function runPreloaderAndStart() {
+        EditorialMotion.prepareTitles();
+        renderDivision('mech');
+        renderDivision('elec');
+        wireEvents();
+        AudioManager.init();
+        // Intro audio starts inside playIntroAnimation(), not during the preloader.
+
+        const bar = document.getElementById('preloader-bar');
+        const pct = document.getElementById('preloader-pct');
+        const status = document.getElementById('preloader-status');
+        const steps = [
+          { p: 32, text: 'Preparing night sky' },
+          { p: 68, text: 'Loading 3D ESP32' },
+          { p: 100, text: 'Ready' },
+        ];
+        let stepIdx = 0;
+
+        const tick = () => {
+          const current = steps[stepIdx++];
+          if (bar) bar.style.width = `${current.p}%`;
+          if (pct) pct.textContent = `${String(current.p).padStart(2, '0')}%`;
+          if (status) status.textContent = current.text;
+
+          if (current.p === 32) {
+            try { AtmosphereCanvas.init(); } catch (err) { console.warn(err); }
+          }
+          if (current.p === 68) {
+            try { Studio3D.init(); } catch (err) { console.warn(err); }
+          }
+
+          if (stepIdx < steps.length) {
+            setTimeout(tick, 170);
+          } else {
+            initScrollChoreography();
+            setTimeout(() => {
+              const pre = document.getElementById('preloader');
+              if (pre) {
+                pre.style.opacity = '0';
+                setTimeout(() => {
+                  pre.style.display = 'none';
+                  playIntroAnimation();
+                }, 420);
+              } else {
+                playIntroAnimation();
+              }
+            }, 120);
+          }
+        };
+        tick();
+      }
+
+      if (document.readyState === 'complete') {
+        runPreloaderAndStart();
+      } else {
+        window.addEventListener('load', runPreloaderAndStart);
+      }
+    })();
+  </script>
+</body>
+</html>

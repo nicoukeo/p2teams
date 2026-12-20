@@ -1,0 +1,1 @@
+Vercel deployment: deploy the CONTENTS of this folder as the project root. index.html must be at root, and audio/ must sit beside it. Unmuted autoplay is restricted by browsers; visitor needs a first click/tap/key gesture for audio to start. There is no sound-off toggle in the site.
