@@ -332,9 +332,9 @@
   <style id="physics-chapter-style">
     #bg-physics {
       z-index: 3; /* same layer as #bg-electrical; sits above it because it comes later in the DOM, and below #bg-credits */
-      clip-path: circle(0% at 74% 50%);
+      clip-path: circle(0% at 26% 50%);
       background:
-        radial-gradient(circle at 74% 50%, rgba(61, 220, 255, 0.22) 0%, rgba(6, 40, 56, 0.36) 38%, #02070a 78%);
+        radial-gradient(circle at 26% 50%, rgba(61, 220, 255, 0.22) 0%, rgba(6, 40, 56, 0.36) 38%, #02070a 78%);
     }
 
     #bg-mathematics {
@@ -385,6 +385,19 @@
     }
   </style>
 
+  <style id="addon-style">
+    /* Tree image sits at the very back; chapter colour wipes are blended over it */
+    #bg-image { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none;
+      background: linear-gradient(rgba(2,4,8,0.38), rgba(2,4,8,0.38)), url('./background.jpg') center / cover no-repeat; }
+    .chapter-bg-layer { mix-blend-mode: screen; }
+    #math-list { scroll-margin-top: 56px; }
+    #btn-mute { position: fixed; left: 20px; bottom: 20px; z-index: 105; width: 46px; height: 46px; border-radius: 999px; color: #fff; font-size: 19px; cursor: pointer; }
+    @media (max-width: 767px) {
+      #btn-mute { left: 14px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+      .exhibit-headline { font-size: clamp(2.6rem, 13vw, 3.6rem); overflow-wrap: anywhere; }
+      input[type='search'] { font-size: 16px; } /* stops iOS zooming on focus */
+    }
+  </style>
 </head>
 <body class="bg-[#030508] text-[#f4f5f4] selection:bg-[#FFE680] selection:text-black">
 
@@ -600,6 +613,7 @@
   </audio>
 
   <!-- ==================== 3. CIRCULAR WIPE CHAPTER BACKGROUNDS + NIGHT SKY CLOUDS ==================== -->
+  <div id="bg-image" aria-hidden="true"></div>
   <div id="bg-home" class="chapter-bg-layer" aria-hidden="true"></div>
   <div id="bg-mechanical" class="chapter-bg-layer" aria-hidden="true"></div>
   <div id="bg-electrical" class="chapter-bg-layer" aria-hidden="true"></div>
@@ -884,10 +898,10 @@
       </div>
     </section>
 
-    <!-- ADDED CHAPTER: PHYSICS (Cyan & Black — Text Left, 3D Right) — Engineering Physics board presentations -->
+    <!-- ADDED CHAPTER: PHYSICS (Cyan & Black — Text Right, 3D Left) — Engineering Physics board presentations -->
     <section id="chapter-physics" class="relative min-h-screen w-full flex flex-col justify-center px-6 sm:px-12 lg:px-20 pt-28 pb-16">
       <div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-10">
-        <div id="physics-reveal" class="lg:col-span-6 space-y-6">
+        <div id="physics-reveal" class="lg:col-span-6 order-1 lg:order-2 lg:pl-10 space-y-6">
           <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full border border-[#3DDCFF]/40 bg-[#3DDCFF]/10 font-mono text-[10px] uppercase tracking-[0.24em] text-[#3DDCFF]">
             <span class="w-1.5 h-1.5 rounded-full bg-[#3DDCFF]"></span>
             04 / 06 · Physics
@@ -918,7 +932,7 @@
           </div>
         </div>
 
-        <div class="lg:col-span-6 min-h-[30vh] lg:min-h-[60vh] pointer-events-none"></div>
+        <div class="lg:col-span-6 order-2 lg:order-1 min-h-[30vh] lg:min-h-[60vh] pointer-events-none"></div>
       </div>
     </section>
 
@@ -958,7 +972,7 @@
       </div>
     </section>
 
-    <!-- ADDED CHAPTER: MATHEMATICS (Dark Blue & Neon — Upcoming) -->
+    <!-- ADDED CHAPTER: MATHEMATICS (Dark Blue & Neon) -->
     <section id="chapter-mathematics" class="relative min-h-screen w-full flex flex-col justify-center px-6 sm:px-12 lg:px-20 pt-28 pb-16">
       <div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-10">
         <div id="math-reveal" class="lg:col-span-6 space-y-6">
@@ -969,22 +983,38 @@
 
           <h2 class="exhibit-headline text-white">
             Mathematics <br />
-            <span class="italic text-[#5B7BFF]" style="text-shadow: 0 0 34px rgba(91,123,255,0.55);">Upcoming.</span>
+            <span class="italic text-[#5B7BFF]" style="text-shadow: 0 0 34px rgba(91,123,255,0.55);">Teams.</span>
           </h2>
 
           <p class="max-w-md text-[15px] sm:text-base font-light leading-relaxed text-white/75">
-            The Mathematics chapter is coming soon. Teams and topics will appear here once they are announced.
+            Mathematics teams and their members.
           </p>
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
-            <button type="button" disabled aria-disabled="true"
-              class="px-5 py-3 rounded-full border border-[#5B7BFF]/60 bg-[#0B1450]/70 text-[#8FA4FF] font-mono text-[11px] uppercase tracking-[0.2em] cursor-not-allowed shadow-[0_0_28px_rgba(91,123,255,0.35)]">
-              Upcoming · Coming Soon
+            <button type="button" id="btn-toggle-math-list" aria-expanded="false" aria-controls="math-list"
+              class="px-5 py-3 rounded-full bg-[#5B7BFF] text-white font-mono text-[11px] font-medium uppercase tracking-[0.2em] hover:brightness-110 transition cursor-pointer shadow-[0_0_28px_rgba(91,123,255,0.35)]">
+              Show Mathematics Teams ↓
             </button>
           </div>
         </div>
 
         <div class="lg:col-span-6 min-h-[30vh] lg:min-h-[60vh] pointer-events-none"></div>
+      </div>
+    </section>
+
+    <!-- ADDED: MATHEMATICS TEAMS (one column per team) -->
+    <section id="math-list" class="team-drawer-panel relative w-full px-5 sm:px-10 lg:px-20 pt-8 pb-28">
+      <div class="w-full max-w-6xl mx-auto">
+        <div class="directory-surface rounded-[2rem] border border-[#5B7BFF]/35 p-4 sm:p-9">
+          <div class="flex items-center justify-between gap-4 pb-6 border-b border-white/12">
+            <h3 class="exhibit-subheadline text-white">Mathematics Teams</h3>
+            <button type="button" id="btn-close-math-list" title="Hide List"
+              class="shrink-0 w-9 h-9 rounded-full border border-white/18 bg-white/5 hover:bg-white/15 text-white flex items-center justify-center cursor-pointer transition">✕</button>
+          </div>
+          <div id="roster-math-container" class="pt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 items-start">
+            <p class="col-span-full text-sm text-white/55">Loading teams…</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2405,6 +2435,14 @@
             this.target.posX = isMobile ? 0 : 1.95;
             this.target.posY = isMobile ? -0.98 : 0;
             this.target.camZ = isMobile ? 9.1 : 6.5;
+          } else if (state.activeChapter === 'chapter-physics') {
+            this.target.posX = isMobile ? 0 : -1.95;
+            this.target.posY = isMobile ? -0.98 : 0;
+            this.target.camZ = isMobile ? 9.1 : 6.6;
+          } else if (state.activeChapter === 'chapter-mathematics') {
+            this.target.posX = isMobile ? 0 : 1.95;
+            this.target.posY = isMobile ? -0.98 : 0;
+            this.target.camZ = isMobile ? 9.1 : 6.6;
           } else {
             this.target.posX = 0;
             this.target.posY = isMobile ? -0.1 : 0.08;
@@ -2968,6 +3006,12 @@
           end: 'bottom 35%',
           onEnter: () => setChapterVisuals('chapter-electrical', 0xffd043, '#FFD043', -0.14, -1.05, 0.35, 1.0, 'ELEC ROSTER', 0.38),
           onEnterBack: () => setChapterVisuals('chapter-electrical', 0xffd043, '#FFD043', -0.14, -1.05, 0.35, 1.0, 'ELEC ROSTER', 0.38),
+        });
+
+        // Added: move the 3D model to the free side for Physics and Mathematics
+        ['chapter-physics', 'chapter-mathematics'].forEach((id) => {
+          const move = () => { state.activeChapter = id; Studio3D.updateLayoutResponsive(); };
+          ScrollTrigger.create({ trigger: '#' + id, start: 'top 60%', end: 'bottom 45%', onEnter: move, onEnterBack: move });
         });
 
         ScrollTrigger.create({
@@ -3655,7 +3699,7 @@
         gsap.registerPlugin(ScrollTrigger);
 
         gsap.to('#bg-physics', {
-          clipPath: 'circle(155% at 74% 50%)',
+          clipPath: 'circle(155% at 26% 50%)',
           ease: 'none',
           scrollTrigger: {
             trigger: '#chapter-physics',
@@ -3723,6 +3767,78 @@
       wirePhysics();
       if (document.readyState === 'complete') startScroll();
       else window.addEventListener('load', startScroll);
+    })();
+  </script>
+  <button id="btn-mute" type="button" class="museum-glass" aria-label="Mute music" aria-pressed="false" title="Mute music">🔊</button>
+
+  <!-- ==================== ADDED: MATH LIST, MUTE BUTTON ==================== -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script id="addon-script">
+    (function () {
+      'use strict';
+
+      /* Mathematics list */
+      const panel = document.getElementById('math-list');
+      const toggle = document.getElementById('btn-toggle-math-list');
+      function setOpen(open) {
+        panel.classList.toggle('is-open', open);
+        panel.style.opacity = open ? '1' : '0';
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.textContent = open ? 'Hide Mathematics Teams ↑' : 'Show Mathematics Teams ↓';
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+        if (open) setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+      }
+      toggle.addEventListener('click', () => setOpen(!panel.classList.contains('is-open')));
+      document.getElementById('btn-close-math-list').addEventListener('click', () => setOpen(false));
+
+      /* Mathematics teams are read from math-teams.xlsx, next to index.html */
+      const roster = document.getElementById('roster-math-container');
+      const clean = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
+      const esc = (v) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      async function loadMathTeams() {
+        try {
+          const res = await fetch('./math-teams.xlsx', { cache: 'no-cache' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const book = XLSX.read(await res.arrayBuffer(), { type: 'array' });
+          const [head, ...rows] = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { header: 1, defval: '' });
+          // Only columns whose heading contains "Name" are shown, so SRN columns are ignored
+          const nameCols = head.map((h, i) => (/name/i.test(h) ? i : -1)).filter((i) => i > 0);
+          const teams = rows.filter((r) => clean(r[0]));
+          if (!nameCols.length || !teams.length) throw new Error('No teams or "Name" columns found');
+          roster.innerHTML = teams.map((r) => {
+            const members = nameCols.map((i) => clean(r[i])).filter(Boolean);
+            const items = members.length
+              ? members.map((m) => `<li class="px-3 py-2.5 text-[13px] leading-snug text-white/90 break-words">${esc(m)}</li>`).join('')
+              : '<li class="px-3 py-2.5 text-[13px] text-white/45">To be announced</li>';
+            return `<div class="rounded-2xl border border-white/12 bg-black/55 overflow-hidden">
+              <h4 class="m-0 px-3 py-3 border-b border-white/12 bg-white/5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8FA4FF]">${esc(clean(r[0]))}</h4>
+              <ul class="m-0 p-0 list-none divide-y divide-white/10">${items}</ul></div>`;
+          }).join('');
+        } catch (err) {
+          console.warn('Mathematics teams:', err);
+          roster.innerHTML = '<p class="col-span-full text-sm text-white/55">Teams could not be loaded. Check math-teams.xlsx.</p>';
+        }
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      }
+      loadMathTeams();
+
+      /* Mute button */
+      const btn = document.getElementById('btn-mute');
+      const tracks = [document.getElementById('audio-intro'), document.getElementById('audio-main')];
+      let muted = false;
+      let wasSilent = false;
+      btn.addEventListener('pointerdown', () => { wasSilent = tracks.every((a) => a.paused); });
+      btn.addEventListener('click', () => {
+        // If the browser had not started the music yet, this first tap only starts it
+        if (wasSilent && !muted) { wasSilent = false; return; }
+        muted = !muted;
+        tracks.forEach((a) => { a.muted = muted; });
+        btn.textContent = muted ? '🔇' : '🔊';
+        btn.setAttribute('aria-pressed', String(muted));
+        btn.title = muted ? 'Unmute music' : 'Mute music';
+        btn.setAttribute('aria-label', btn.title);
+      });
+
     })();
   </script>
 </body>
